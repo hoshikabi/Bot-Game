@@ -30,12 +30,14 @@ private:
 	int WallColor = GetColor(150, 75, 0);
 
 	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
-	Stage stage = Stage::STAGE2;
+	Stage stage = Stage::STAGE1;
 
 public:
 	void Init();
 	void Draw();
 
 	void LosdStage();
+
+	std::vector<std::vector<int>> GetMAP() { return MAP; }
 };
 
