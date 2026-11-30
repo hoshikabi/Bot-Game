@@ -14,6 +14,15 @@ Enemy::Enemy(float startX, float startY)
 //敵の描画
 void Enemy::Draw() const
 {
+    //逃げる範囲を可視化する（くっついている間は逃げないので描かない）
+    if (isAttached == false)
+    {
+        //x, y は CPU の中心なので、そのまま円の中心にする
+        //半径は、逃げる判定に使っている Runaway と同じにする
+        //最後の FALSE で、中を塗りつぶさない輪っかになる
+        DrawCircle(static_cast<int>(x), static_cast<int>(y), static_cast<int>(Runaway), GetColor(255, 0, 0), FALSE);
+    }
+
     DrawRotaGraph(static_cast<int>(x), static_cast<int>(y), 0.167 ,0,imageHandle, TRUE);
 }
 
@@ -78,7 +87,8 @@ void Enemy::Update(float playerX, float playerY)
 
     //PlayerとEnemyの距離を二乗する
     float distances = dx * dx + dy * dy;
-    //
+
+    //Playerが逃げる範囲（Runaway）に入っていたら
     if (distances < Runaway * Runaway && distances > 0.001f) 
     {
         //Playerから離れる方向へ移動
