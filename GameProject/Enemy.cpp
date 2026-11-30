@@ -88,17 +88,20 @@ void Enemy::Update(float playerX, float playerY)
     }
     else 
     {
-        //通常時はランダムな方向を選ぶ
-        moveX = static_cast<float>(std::rand() % 3 - 1);
-        moveY = static_cast<float>(std::rand() % 3 - 1);
-
-        // 斜め移動が速くならないように方向をそろえる
-        float length = sqrt(moveX * moveX + moveY * moveY);
-        if (length > 0.001f) 
+        // 方向を保つ時間が切れたら、新しい方向を選ぶ
+        if (randomMoveTimer <= 0)
         {
-            moveX /= length;
-            moveY /= length;
+            const float pi = 3.14159265f;
+            float angle = static_cast<float>(std::rand() % 6284) / 1000.0f;
+
+            moveX = std::cos(angle);
+            moveY = std::sin(angle);
+
+            // 30～120フレーム（約0.5～2秒）同じ方向へ進む
+            randomMoveTimer = 30 + std::rand() % 91;
         }
+
+        randomMoveTimer--;
     }
 
     //移動前のX座標とY座標を取得する

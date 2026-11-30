@@ -2,9 +2,14 @@
 #include"Enemy.h"
 #include"Map.h"
 #include"Vector"
+#include <cstdlib>
+#include <ctime>
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
+
+	std::srand(static_cast<unsigned int>(std::time(nullptr)));
+
 	ChangeWindowMode(TRUE);
 
 	if (DxLib_Init() == -1)	return -1;
