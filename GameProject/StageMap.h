@@ -21,6 +21,7 @@ private:
 	std::vector<std::vector<int>>MAP2;
 	int MAP_HIGHT;
 	int OneBlockSize;//読み込んだマップのサイズ次第で一マスの大きさを変える
+	int  TileSize = 0;
 
 	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
 	//試運転してる変数
@@ -34,10 +35,10 @@ private:
 
 public:
 	void Init();
+	void LosdStage();
 	void Draw();
 
-	void LosdStage();
-
 	std::vector<std::vector<int>> GetMAP() { return MAP; }
+	static StageMap& GetInstance();
 };
 

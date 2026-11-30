@@ -5,6 +5,12 @@
 #include<vector>
 #include"StageMap.h"
 #include"Config.h"
+
+StageMap& StageMap::GetInstance()
+{
+	static StageMap instance;
+	return instance;
+}
 void StageMap::Init()
 {
 	//std::ifstream 適当な変数名("CSVの保存場所");←これでファイルを読み込む
@@ -61,8 +67,8 @@ void StageMap::LosdStage()
 	}
 	}
 	MAP_HIGHT = MAP.size();
-	Config::GetInstance().Calculation(MAP_HIGHT);//一マスの大きさを計算
-	OneBlockSize = Config::GetInstance().GetTileSize();//計算した一マス分の大きさを取得
+	TileSize = Config::Height / MAP_HIGHT;//一マスの大きさを計算
+	OneBlockSize = TileSize;
 }
 
 void StageMap::Draw()
@@ -79,18 +85,18 @@ void StageMap::Draw()
 			}
 			case 1://地面（仮）
 			{
-				DrawBox(((Config::GetInstance().GetSCREEN_Width() - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize,
+				DrawBox(((Config::Width - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize,
 					y * OneBlockSize,
-					((Config::GetInstance().GetSCREEN_Width() - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize + OneBlockSize,
+					((Config::Width - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize + OneBlockSize,
 					y * OneBlockSize + OneBlockSize,
 					GroundColor, TRUE);
 				break;
 			}
 			case 2://壁（仮）
 			{
-				DrawBox(((Config::GetInstance().GetSCREEN_Width() - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize,
+				DrawBox(((Config::Width - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize,
 					y * OneBlockSize,
-					((Config::GetInstance().GetSCREEN_Width() - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize + OneBlockSize,
+					((Config::Width - MAP[y].size() * OneBlockSize) / 2) + x * OneBlockSize + OneBlockSize,
 					y * OneBlockSize + OneBlockSize,
 					WallColor, TRUE);
 				break;
