@@ -7,7 +7,7 @@
 using namespace std;
 //Enemyの初期化
 Enemy::Enemy(float startX, float startY)
-    : x(startX), y(startY),speed(2.0f), Runaway(100.0f),moveX(0.0f), moveY(0.0f),
+    : x(startX), y(startY),speed(2.0f), Runaway(150.0f),moveX(0.0f), moveY(0.0f),
     imageHandle(LoadGraph("image/Enemy.png"))
 {
 }
