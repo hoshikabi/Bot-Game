@@ -11,5 +11,6 @@ private:
 public:
     Map(const char* fileName);
 	bool IsHit(int x, int y, int width, int height) const;
+	void Draw() const;
 };
 

@@ -32,6 +32,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	{
 		//動くかの確認
 		ClearDrawScreen();
+		map.Draw();
 		
 		if (CheckHitKey(KEY_INPUT_UP))
 		{

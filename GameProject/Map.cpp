@@ -2,6 +2,7 @@
 #include<fstream>
 #include<string>
 #include <sstream>
+#include"DxLib.h"
 
 //CSVファイルを読み込んで、mapDataに入れる
 //読み込めたらtrue、失敗したらfalseを返す
@@ -47,8 +48,26 @@ Map::Map(const char* fileName)
 	LoadCsv(fileName);
 }
 
-
+//当たり判定
 bool Map::IsHit(int x, int y, int width, int height) const
 {
+	int leftCol = x / chipSize;
+	int rightCol = (x + width -1) / chipSize;
+	int	topRow = y / chipSize;
+	int bottomRow = (y + height - 1) / chipSize;
 	return false;
+}
+
+void Map::Draw() const
+{
+	for (int i = 0; i < mapData.size();i++)
+	{
+		for (int j = 0; j < mapData[i].size();j++)
+		{
+			if (mapData[i][j] == 1)
+			{
+				DrawBox(j * chipSize, i * chipSize, j * chipSize + chipSize, i * chipSize + chipSize, GetColor(255, 255, 0), TRUE);
+			}
+		}
+	}
 }
