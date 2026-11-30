@@ -17,3 +17,8 @@ int Config::GetDPI()
 
 	return SCREENDPI;
 }
+
+void Config::Calculation(int MAP_HIGHT)
+{
+	TileSize = Height / MAP_HIGHT;
+}

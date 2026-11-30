@@ -10,6 +10,7 @@ private:
 	const int DPI = 96;//画面の拡大率100%時のDPI
 	const int dpi = GetDpiForSystem();//画面の拡大率
 
+	int TileSize;
 
 public:
 
@@ -19,4 +20,7 @@ public:
 	int GetSCREEN_Height() { return Height; }
 
 	int GetDPI();
+
+	void Calculation(int MAP_HIGHT);//一マスの大きさを計算
+	int GetTileSize() { return TileSize; }
 };

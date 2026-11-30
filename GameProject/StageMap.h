@@ -13,22 +13,29 @@ enum class Stage
 class StageMap
 {
 private:
-	std::vector<std::vector<int>>MAP1;
+	//描画するマップ
+	std::vector<std::vector<int>>MAP;
 
-	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
-	//試運転変数
-	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+	//あらかじめ保存されたマップ
+	std::vector<std::vector<int>>MAP1;
+	std::vector<std::vector<int>>MAP2;
 	int MAP_HIGHT;
 	int OneBlockSize;//読み込んだマップのサイズ次第で一マスの大きさを変える
+
+	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+	//試運転してる変数
+	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
 	
 	int GroundColor = GetColor(206, 230, 193);
 	int WallColor = GetColor(150, 75, 0);
 
 	//＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+	Stage stage = Stage::STAGE2;
 
 public:
-
 	void Init();
 	void Draw();
+
+	void LosdStage();
 };
 
