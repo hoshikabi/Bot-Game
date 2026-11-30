@@ -1,4 +1,4 @@
-ï»¿#include"DxLib.h"
+#include"DxLib.h"
 #include"Player.h"
 #include<cmath>
 #include<vector>
@@ -10,15 +10,15 @@ namespace
 	constexpr float  MOVE_SPEED = 2.0f;
 	constexpr float DIAGONAL_FACTOR = 0.707f;
 
-	//å¼•ã£å¼µã£ãŸæ™‚é–“
-	constexpr int DRAG_DURATION_MIN = 1000;
-	constexpr int DRAG_DURATION_MED = 2000;
-	constexpr int DRAG_DURATION_MAX = 3000;
+	//ˆø‚Á’£‚Á‚½ŠÔ
+	constexpr int DRAG_DURATION_MIN = 100;
+	constexpr int DRAG_DURATION_MED = 200;
+	constexpr int DRAG_DURATION_MAX = 300;
 
-	//æ™‚é–“ã”ã¨ã®æ”¾ã¤å¼·ã•
-	constexpr float DRAG_POWER_MIN = 0.1f;
-	constexpr float DRAG_POWER_MED = 0.15f;
-	constexpr float DRAG_POWER_MAX = 0.2f;
+	//ŠÔ‚²‚Æ‚Ì•ú‚Â‹­‚³
+	constexpr float SHOT_POWER_MIN = 3.0f;
+	constexpr float SHOT_POWER_MED = 6.0f;
+	constexpr float SHOT_POWER_MAX = 10.0f;
 
 	constexpr float MAX_SPEED = 10.0f;
 
@@ -29,7 +29,7 @@ Player::Player() :posX(SPAWN_X), posY(SPAWN_Y)
 {
 	Img = LoadGraph("Img/Player.png");
 
-	// æ•µï¼ˆä»®ï¼‰ã®é…ç½®ä½ç½®
+	// “Gi‰¼j‚Ì”z’uˆÊ’u
 	enemy[0] = { 1100, 540, 20 };
 	enemy[1] = { 800, 400, 20 };
 	enemy[2] = { 1200, 700, 20 };
@@ -44,7 +44,7 @@ void Player::Draw()
 {
 	DrawExtendGraph(posX,posY,posX + size,posY + size,Img,TRUE);
 	//DrawFormatString(0, 0, GetColor(255, 255, 255),"x:%d y:%d", posX, posY);
-	// æ•µã®æç”»
+	// “G‚Ì•`‰æ
 	for (int i = 0; i < ENEMY_COUNT; i++)
 	{
 		enemy[i].EnemyColor = GetColor(0, 255, 0);
@@ -185,20 +185,20 @@ void Player::PushEnemy()
 	{
 		for (int j = i + 1; j < 3; j++)
 		{
-			// ä¸­å¿ƒåº§æ¨™ã®å·®
+			// ’†SÀ•W‚Ì·
 			float dx = static_cast<float>(enemy[j].ex - enemy[i].ex);
 			float dy = static_cast<float>(enemy[j].ey - enemy[i].ey);
-			//äºŒç‚¹é–“ã®è·é›¢
+			//“ñ“_ŠÔ‚Ì‹——£
 			float distance = sqrtf(dx * dx + dy * dy);
 
-			//æœ€å°è·é›¢ 
+			//Å¬‹——£ 
 			float minDistance =
 				static_cast<float>(enemy[i].er + enemy[j].er);
 
-			//é‡ãªã£ã¦ã„ã‚‹å ´åˆ
+			//d‚È‚Á‚Ä‚¢‚éê‡
 			if (distance < minDistance)
 			{
-				//åŒã˜åº§æ¨™ã«ã„ã‚‹å ´åˆ
+				//“¯‚¶À•W‚É‚¢‚éê‡
 				if (distance == 0)
 				{
 					dx = 1.0f;
@@ -206,10 +206,10 @@ void Player::PushEnemy()
 					distance = 1.0f;
 				}
 
-				//é‡ãªã£ã¦ã„ã‚‹è·é›¢
+				//d‚È‚Á‚Ä‚¢‚é‹——£
 				float overlap = minDistance - distance;
 
-				//æŠ¼ã—æˆ»ã—
+				//‰Ÿ‚µ–ß‚µ
 				float pushX = dx / distance * overlap / 2.0f;
 				float pushY = dy / distance * overlap / 2.0f;
 
@@ -230,11 +230,11 @@ void Player::DrawRect(unsigned int color,bool isFill)
 void Player::ChoiceEnemy()
 {
 	handCount = static_cast<int>(playerhand.size());
-	// ãƒã‚¦ã‚¹ã®çŠ¶æ…‹ã‚’å–å¾—
+	// ƒ}ƒEƒX‚Ìó‘Ô‚ğæ“¾
 	/*currentMouse = GetMouseInput();*/
 	if ((currentMouse & MOUSE_INPUT_RIGHT) != 0 && (prevMouse & MOUSE_INPUT_RIGHT) == 0 && handCount > 0)
 	{
-		// æ•µã‚’é¸æŠã™ã‚‹ãƒ­ã‚¸ãƒƒã‚¯
+		// “G‚ğ‘I‘ğ‚·‚éƒƒWƒbƒN
 		choice = (choice + 1) % handCount;
 		
 	}
@@ -245,26 +245,48 @@ void Player::ChoiceEnemy()
 
 void Player::ShotEnemy()
 {
-	if (playerhand.empty())return;
+	if (playerhand.empty())return;//‹ó‚¾‚Á‚½ê‡
+
 	int mouseX, mouseY;
 	GetMousePoint(&mouseX, &mouseY);
+
 	/*currentMouse = GetMouseInput();*/
 	if ((currentMouse & MOUSE_INPUT_LEFT) && !(prevMouse & MOUSE_INPUT_LEFT))
 	{
 		isDragging = true;
 		dragStartX = mouseX;
 		dragStartY = mouseY;
-		// ãƒ‰ãƒ©ãƒƒã‚°é–‹å§‹æ™‚é–“ã‚’è¨˜éŒ²
+		// ƒhƒ‰ƒbƒOŠJnŠÔ‚ğ‹L˜^
 		dragStartTime = GetNowCount();
 		dragDuration = 0;
 	}
+	//ƒhƒ‰ƒbƒO’†
 	if (isDragging)
 	{
 		dragDuration = GetNowCount() - dragStartTime;
-		int selectEnemy = playerhand[choice];
-		int targetX = enemy[selectEnemy].ex + (dragStartX - mouseX);
-		int targetY = enemy[selectEnemy].ey + (dragStartY - mouseY);
-		DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));
+
+		float dx = static_cast<float>(dragStartX - mouseX);
+		float dy = static_cast<float>(dragStartY - mouseY);
+		float distance = sqrtf(dx * dx + dy * dy);
+		if (distance > 0.0f)
+		{
+			float dirX = dx / distance;
+			float dirY = dy / distance;
+		//ŠÔ‚É‰‚¶‚Ä—\‘ªí‚Ì’·‚³‚ğ•Ï‚¦‚é
+			float prevLength = 50.0f;
+			if (dragDuration >= DRAG_DURATION_MAX) {
+				prevLength = 150.0f;
+			}
+			else if (dragDuration >= DRAG_DURATION_MED)
+			{
+				prevLength = 100.0f;
+			}
+				int selectEnemy = playerhand[choice];
+				int targetX = enemy[selectEnemy].ex + static_cast<int>(dirX * prevLength);
+				int targetY = enemy[selectEnemy].ey + static_cast<int>(dirY * prevLength);
+				DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));
+		}
+		DrawLine(dragStartX, dragStartY, mouseX, mouseY, GetColor(255, 0, 0));
 	}
 	if (!(currentMouse & MOUSE_INPUT_LEFT) && (prevMouse & MOUSE_INPUT_LEFT))
 	{
@@ -272,6 +294,7 @@ void Player::ShotEnemy()
 		{
 			isDragging = false;
 			dragDuration = GetNowCount() - dragStartTime;
+
 			float dx = static_cast<float>(dragStartX - mouseX);
 			float dy = static_cast<float>(dragStartY - mouseY);
 			float distance = sqrtf(dx * dx + dy * dy);
@@ -280,23 +303,23 @@ void Player::ShotEnemy()
 				float dirX = dx / distance;
 				float dirY = dy / distance;
 
-				//ãƒ‰ãƒ©ãƒƒã‚°æ™‚é–“ã«å¿œã˜ã¦
-				float power = DRAG_POWER_MIN;
+				//ƒhƒ‰ƒbƒOŠÔ‚É‰‚¶‚Ä
+				float power = SHOT_POWER_MIN;
 				if (dragDuration < DRAG_DURATION_MAX)
 				{
-					power = DRAG_POWER_MAX;
+					power = SHOT_POWER_MAX;
 				}
 				else if (dragDuration >= DRAG_DURATION_MED)
 				{
-					power = DRAG_POWER_MED;
+					power = SHOT_POWER_MED;
 				}
-				float speed = distance * power;
+			
 				
 				int selectEnemy = playerhand[choice];
 				enemy[selectEnemy].isAttached = false;
 				enemy[selectEnemy].isShot = true;
-				enemy[selectEnemy].vx = dirX * speed;
-				enemy[selectEnemy].vy = dirY * speed;
+				enemy[selectEnemy].vx = dirX * power;
+				enemy[selectEnemy].vy = dirY * power;
 
 				playerhand.erase(playerhand.begin() + choice);
 				if (playerhand.empty()) {
@@ -310,12 +333,7 @@ void Player::ShotEnemy()
 		}
 
 	}
-	if (isDragging)
-	{
-		DrawLine(dragStartX, dragStartY, mouseX, mouseY, GetColor(255, 0, 0));
-		
-
-	}
+	
 	//prevMouse = currentMouse;
 }
 
@@ -327,8 +345,8 @@ void Player::MoveShotEnemy()
 		{
 			enemy[i].ex += static_cast<int>(enemy[i].vx);
 			enemy[i].ey += static_cast<int>(enemy[i].vy);
-			enemy[i].vx *= 0.98f; // æ¸›é€Ÿ
-			enemy[i].vy *= 0.98f; // æ¸›é€Ÿ
+			enemy[i].vx *= 0.98f; // Œ¸‘¬
+			enemy[i].vy *= 0.98f; // Œ¸‘¬
 
 			float currentSpeed = sqrtf(enemy[i].vx * enemy[i].vx + enemy[i].vy * enemy[i].vy);
 			if(currentSpeed < 0.5f){
