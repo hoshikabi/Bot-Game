@@ -272,7 +272,7 @@ void Player::ShotEnemy()
 		{
 			float dirX = dx / distance;
 			float dirY = dy / distance;
-		//時間に応じて予測戦の長さを変える
+		//時間に応じて予測線の長さを変える
 			float prevLength = 50.0f;
 			if (dragDuration >= DRAG_DURATION_MAX) {
 				prevLength = 150.0f;
@@ -288,9 +288,10 @@ void Player::ShotEnemy()
 		}
 		DrawLine(dragStartX, dragStartY, mouseX, mouseY, GetColor(255, 0, 0));
 	}
-	if (!(currentMouse & MOUSE_INPUT_LEFT) && (prevMouse & MOUSE_INPUT_LEFT))
+
+	if (!(currentMouse & MOUSE_INPUT_LEFT) && (prevMouse & MOUSE_INPUT_LEFT))	//左クリックを離した時
 	{
-		if (isDragging)
+		if (isDragging)//ドラッグ中
 		{
 			isDragging = false;
 			dragDuration = GetNowCount() - dragStartTime;
@@ -303,7 +304,7 @@ void Player::ShotEnemy()
 				float dirX = dx / distance;
 				float dirY = dy / distance;
 
-				//ドラッグ時間に応じて
+				//ドラッグ時間に応じて発射速度を変更
 				float power = SHOT_POWER_MIN;
 				if (dragDuration >= DRAG_DURATION_MAX)
 				{
