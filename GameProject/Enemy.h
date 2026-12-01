@@ -38,7 +38,7 @@ private:
     //鬼またはCPUにくっついているか判断する
     bool isAttached = false;
    
-    int randomMoveTimer = 0;
+    int randomMoveTimer = 100;
 
     int imageHandle;
         
