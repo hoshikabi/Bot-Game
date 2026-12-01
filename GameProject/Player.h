@@ -27,9 +27,9 @@ private:
 	int prevMouse = 0;
 	int currentMouse = 0;
 	int dragStartX, dragStartY;//開始位置
-	int dragStartTime = 0;//ドラッグ開始時間
-	int dragDuration = 0;//ドラッグ時間
-	bool isDragging = false; // ドラッグ中かどうか
+	int ChargeStartTime = 0;//ドラッグ開始時間
+	int ChargeTime = 0;//ドラッグ時間
+	bool isCharge = false; // ドラッグ中かどうか
 
 	float vx, vy;//引っ張った時の移動速度
 

@@ -132,8 +132,30 @@ bool Player::CheckHitCircle(const Player& player, const Enemy& enemy)
 
 void Player::HitEnemy()
 {
-	float playerX = posX + size / 2.0f;
-	float playerY = posY + size / 2.0f;
+	float playerX = posX + size / 2.0f;//プレイヤーの中心座標X
+	float playerY = posY + size / 2.0f;//プレイヤーの中心座標Y
+
+	//マウスの座標とプレイヤーの中心からの方向ベクトル
+	int mouseX, mouseY;
+	GetMousePoint(&mouseX, &mouseY);
+	float mouseDx = static_cast<float>(mouseX) - playerX;
+	float mouseDy = static_cast<float>(mouseY) - playerY;
+	float mouseDist = sqrtf(mouseDx * mouseDx + mouseDy * mouseDy);
+	
+	float aimDirX = 1.0f;
+	float aimDirY = 0.0f;
+	if (mouseDist > 0.001f)
+	{
+		aimDirX = mouseDx / mouseDist;
+		aimDirY = mouseDy / mouseDist;
+	}
+
+	//選択中の敵のインデックスを取得
+	int selectEnemy = -1;
+	if (!playerhand.empty())
+	{
+		selectEnemy = playerhand[choice];
+	}
 	handCount = 0;
 	for (int i = 0; i < 3; i++)
 	{
@@ -143,6 +165,7 @@ void Player::HitEnemy()
 			{
 				enemy[i].isAttached = true;
 				playerhand.push_back(i);
+				selectEnemy = playerhand[choice];
 
 				float dx = enemy[i].ex - playerX;
 				float dy = enemy[i].ey - playerY;
@@ -168,6 +191,13 @@ void Player::HitEnemy()
 
 		if (enemy[i].isAttached)
 		{
+			//選択中の敵だけ、打つ方向をマウスの方向に合わせて位置を変える
+			if (i == selectEnemy)
+			{
+				float attachDistance = r + enemy[i].er;
+				enemy[i].offsetX = -aimDirX * attachDistance;
+				enemy[i].offsetY = -aimDirY * attachDistance;
+			}
 			enemy[i].ex =
 				static_cast<int>(playerX + enemy[i].offsetX);
 
@@ -250,93 +280,90 @@ void Player::ShotEnemy()
 	int mouseX, mouseY;
 	GetMousePoint(&mouseX, &mouseY);
 
+	float PlayerX = posX + size / 2.0f;
+	float PlayerY = posY + size / 2.0f;
+	float dx = static_cast<float>(mouseX) - PlayerX;
+	float dy = static_cast<float>(mouseY) - PlayerY;
+	float distance = sqrtf(dx * dx + dy * dy);
+
+	float dirX = 1.0f;
+	float dirY = 0.0f;
+	if (distance > 0.0f)
+	{
+		dirX = dx / distance;
+		dirY = dy / distance;
+	}
 	/*currentMouse = GetMouseInput();*/
 	if ((currentMouse & MOUSE_INPUT_LEFT) && !(prevMouse & MOUSE_INPUT_LEFT))
 	{
-		isDragging = true;
-		dragStartX = mouseX;
-		dragStartY = mouseY;
+		isCharge = true;
 		// ドラッグ開始時間を記録
-		dragStartTime = GetNowCount();
-		dragDuration = 0;
+		ChargeStartTime = GetNowCount();
+		ChargeTime = 0;
 	}
 	//ドラッグ中
-	if (isDragging)
+	if (isCharge)
 	{
-		dragDuration = GetNowCount() - dragStartTime;
+		ChargeTime = GetNowCount() - ChargeStartTime;
 
-		float dx = static_cast<float>(dragStartX - mouseX);
-		float dy = static_cast<float>(dragStartY - mouseY);
-		float distance = sqrtf(dx * dx + dy * dy);
-		if (distance > 0.0f)
-		{
-			float dirX = dx / distance;
-			float dirY = dy / distance;
 		//時間に応じて予測線の長さを変える
-			float prevLength = 50.0f;
-			if (dragDuration >= DRAG_DURATION_MAX) {
-				prevLength = 150.0f;
-			}
-			else if (dragDuration >= DRAG_DURATION_MED)
-			{
-				prevLength = 100.0f;
-			}
-				int selectEnemy = playerhand[choice];
-				int targetX = enemy[selectEnemy].ex + static_cast<int>(dirX * prevLength);
-				int targetY = enemy[selectEnemy].ey + static_cast<int>(dirY * prevLength);
-				DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));
+		float prevLength = 50.0f;
+		if (ChargeTime >= DRAG_DURATION_MAX) {
+			prevLength = 150.0f;
 		}
-		DrawLine(dragStartX, dragStartY, mouseX, mouseY, GetColor(255, 0, 0));
+		else if (ChargeTime >= DRAG_DURATION_MED)
+		{
+			prevLength = 100.0f;
+		}
+		int selectEnemy = playerhand[choice];
+		int targetX = enemy[selectEnemy].ex + static_cast<int>(-dirX * prevLength);
+		int targetY = enemy[selectEnemy].ey + static_cast<int>(-dirY * prevLength);
+		DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));
 	}
+
+
+
 
 	if (!(currentMouse & MOUSE_INPUT_LEFT) && (prevMouse & MOUSE_INPUT_LEFT))	//左クリックを離した時
 	{
-		if (isDragging)//ドラッグ中
+		if (isCharge)//ドラッグ中
 		{
-			isDragging = false;
-			dragDuration = GetNowCount() - dragStartTime;
+			isCharge = false;
+			ChargeTime = GetNowCount() - ChargeStartTime;
 
-			float dx = static_cast<float>(dragStartX - mouseX);
-			float dy = static_cast<float>(dragStartY - mouseY);
-			float distance = sqrtf(dx * dx + dy * dy);
-			if(distance > 0.0f)
+
+			//ドラッグ時間に応じて発射速度を変更
+			float power = -SHOT_POWER_MIN;
+			if (ChargeTime >= DRAG_DURATION_MAX)
 			{
-				float dirX = dx / distance;
-				float dirY = dy / distance;
-
-				//ドラッグ時間に応じて発射速度を変更
-				float power = SHOT_POWER_MIN;
-				if (dragDuration >= DRAG_DURATION_MAX)
-				{
-					power = SHOT_POWER_MAX;
-				}
-				else if (dragDuration >= DRAG_DURATION_MED)
-				{
-					power = SHOT_POWER_MED;
-				}
-			
-				
-				int selectEnemy = playerhand[choice];
-				enemy[selectEnemy].isAttached = false;
-				enemy[selectEnemy].isShot = true;
-				enemy[selectEnemy].vx = dirX * power;
-				enemy[selectEnemy].vy = dirY * power;
-
-				playerhand.erase(playerhand.begin() + choice);
-				if (playerhand.empty()) {
-					choice = 0;
-				}
-				else if (choice >= static_cast<int>(playerhand.size())) {
-					choice = 0;
-				}
+				power = -SHOT_POWER_MAX;
 			}
-			
+			else if (ChargeTime >= DRAG_DURATION_MED)
+			{
+				power = -SHOT_POWER_MED;
+			}
+
+
+			int selectEnemy = playerhand[choice];
+			enemy[selectEnemy].isAttached = false;
+			enemy[selectEnemy].isShot = true;
+			enemy[selectEnemy].vx = dirX * power;
+			enemy[selectEnemy].vy = dirY * power;
+
+			playerhand.erase(playerhand.begin() + choice);
+			if (playerhand.empty()) {
+				choice = 0;
+			}
+			else if (choice >= static_cast<int>(playerhand.size())) {
+				choice = 0;
+			}
 		}
 
 	}
-	
-	//prevMouse = currentMouse;
 }
+
+	
+
 
 void Player::MoveShotEnemy()
 {
