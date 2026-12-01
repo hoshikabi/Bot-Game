@@ -1,9 +1,10 @@
 #include"DxLib.h"
 #include"Enemy.h"
 #include"Map.h"
-#include"Vector"
+#include <vector>
 #include <cstdlib>
 #include <ctime>
+#include <memory>
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
@@ -23,17 +24,21 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	//map作成
 	Map map("MapData/map.csv");
 	//vectorでEnemyを作る
-	std::vector<Enemy> enemyis;
-	enemyis.push_back(Enemy(300, 300));
-	enemyis.push_back(Enemy(200, 200));
-	enemyis.push_back(Enemy(400, 400));
+	std::vector<std::unique_ptr<Enemy>> enemyis;
+
+	for (int i = 0; i < 10; i++)
+	{
+		enemyis.push_back(
+			std::make_unique<Enemy>(300 + i * 80, 300)
+		);
+	}
 
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
 		//動くかの確認
 		ClearDrawScreen();
 		map.Draw();
-		
+		//キー配置
 		if (CheckHitKey(KEY_INPUT_UP))
 		{
 			playerY -= 5;
@@ -55,7 +60,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		//呼び出す
 		for (int i = 0; i < enemyis.size(); i++)
 		{
-			enemyis[i].Update(playerX, playerY);
+			enemyis[i]->Update(playerX, playerY);
 		}
 
 
@@ -66,7 +71,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 			{
 				if (i != j)
 				{
-					enemyis[i].CheckHitEnemy(enemyis[j], playerX, playerY);
+					enemyis[i]->CheckHitEnemy(*enemyis[j],playerX,playerY);
 				}
 			}
 		}
@@ -75,7 +80,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		DrawCircle(playerX, playerY, 32, GetColor(255, 0, 0));
 		for (int i = 0; i < enemyis.size(); i++)
 		{
-			enemyis[i].Draw();
+			enemyis[i]->Draw();
 		}
 		
 
