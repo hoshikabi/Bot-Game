@@ -11,16 +11,16 @@ namespace
 	constexpr float DIAGONAL_FACTOR = 0.707f;
 
 	//ˆø‚Á’£‚Á‚½ŽžŠÔ
-	constexpr int DRAG_DURATION_MIN = 100;
-	constexpr int DRAG_DURATION_MED = 200;
-	constexpr int DRAG_DURATION_MAX = 300;
+	constexpr int DRAG_DURATION_MIN = 1000;
+	constexpr int DRAG_DURATION_MED = 2000;
+	constexpr int DRAG_DURATION_MAX = 3000;
 
 	//ŽžŠÔ‚²‚Æ‚Ì•ú‚Â‹­‚³
-	constexpr float SHOT_POWER_MIN = 3.0f;
-	constexpr float SHOT_POWER_MED = 6.0f;
-	constexpr float SHOT_POWER_MAX = 10.0f;
+	constexpr float SHOT_POWER_MIN = 5.0f;
+	constexpr float SHOT_POWER_MED = 10.0f;
+	constexpr float SHOT_POWER_MAX = 15.0f;
 
-	constexpr float MAX_SPEED = 10.0f;
+	constexpr float MAX_SPEED = 15.0f;
 
 	constexpr int ENEMY_COUNT = 3;
 }
@@ -305,7 +305,7 @@ void Player::ShotEnemy()
 
 				//ƒhƒ‰ƒbƒOŽžŠÔ‚É‰ž‚¶‚Ä
 				float power = SHOT_POWER_MIN;
-				if (dragDuration < DRAG_DURATION_MAX)
+				if (dragDuration >= DRAG_DURATION_MAX)
 				{
 					power = SHOT_POWER_MAX;
 				}
