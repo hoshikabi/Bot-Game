@@ -1,5 +1,5 @@
 #pragma once
-
+#include"EnemyState.h"
 class Player;
 
 class Enemy 
@@ -17,9 +17,9 @@ public:
     //Enemyの座標を返す
     bool IsAttached() const;
     //CPU 同士の当たり判定の関数を作る
-    void CheckHitEnemy(const Enemy &other, float playerX, float playerY);
-
+    void CheckHitEnemy(const Enemy& other, float playerX, float playerY);
 private:
+    EnemyState state = EnemyState::Walk;
     //円の半径
     float radius = 32.0f;
     //移動速度
@@ -41,5 +41,13 @@ private:
     int randomMoveTimer = 100;
 
     int imageHandle;
-        
+   
+    //当たった瞬間
+    void CheckHitPlayer(float playerX, float playerY);
+    //Enemyが逃げる処理を作る
+    void EnemyEscape(float playerX, float playerY);
+    //Enemyが歩く処理を作る
+    void EnemyWalk(float playerX, float playerY);
+    //EnemyがPlayerにくっつく処理を作る
+    void CatchPlayer(float playerX, float playerY);
 };

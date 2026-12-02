@@ -64,7 +64,8 @@ void Enemy::CheckHitEnemy(const Enemy &other, float playerX, float playerY)
         //押し戻した後、鬼の中心から見たCPUの位置を保存する
         offsetX = x - playerX;
         offsetY = y - playerY;
-
+		//状態をPlayerCatchに変更し、くっついたことを示す
+        state = EnemyState::PlayerCatch;
         isAttached = true;
     }
 }
@@ -72,6 +73,25 @@ void Enemy::CheckHitEnemy(const Enemy &other, float playerX, float playerY)
 //フレーム更新
 void Enemy::Update(float playerX, float playerY)
 {
+	//スイッチ文で状態ごとに処理を分ける
+    switch (state)
+    {
+    case EnemyState::Walk:
+        break;
+    case EnemyState::Escape:
+        break;
+    case EnemyState::PlayerCatch:
+        break;
+    case EnemyState::Fly:
+        break;
+    case EnemyState::EnemyCatch:
+        break;
+    default:
+        break;
+    }
+
+
+
     //くっついているなら
     if (isAttached == true)
     {
@@ -95,6 +115,8 @@ void Enemy::Update(float playerX, float playerY)
         float distance = sqrt(distances);
         moveX = dx / distance;
         moveY = dy / distance;
+		//状態を逃げるに変更する
+		state = EnemyState::Escape;
     }
     else 
     {
@@ -112,6 +134,8 @@ void Enemy::Update(float playerX, float playerY)
         }
 
         randomMoveTimer--;
+		//状態を歩くに変更する
+        state = EnemyState::Walk;
     }
 
     //移動前のX座標とY座標を取得する
@@ -149,7 +173,8 @@ void Enemy::Update(float playerX, float playerY)
        //押し戻した後、鬼の中心から見たCPUの位置を保存する
        offsetX = x - playerX;
        offsetY = y - playerY;
-
+	   //状態をPlayerCatchに変更し、くっついたことを示す
+       state = EnemyState::PlayerCatch;
        isAttached = true;
    }
 
