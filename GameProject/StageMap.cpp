@@ -6,11 +6,12 @@
 #include"StageMap.h"
 #include"Config.h"
 
-StageMap& StageMap::GetInstance()
+StageMap& StageMap::GetInstance()   
 {
 	static StageMap instance;
 	return instance;
 }
+
 void StageMap::Init()
 {
 	//std::ifstream 適当な変数名("CSVの保存場所");←これでファイルを読み込む
@@ -69,6 +70,11 @@ void StageMap::LosdStage()
 	MAP_HIGHT = MAP.size();
 	TileSize = Config::Height / MAP_HIGHT;//一マスの大きさを計算
 	OneBlockSize = TileSize;
+}
+
+void StageMap::Collision()
+{
+
 }
 
 void StageMap::Draw()

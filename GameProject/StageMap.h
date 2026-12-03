@@ -36,9 +36,11 @@ private:
 public:
 	void Init();
 	void LosdStage();
+	void Collision();
 	void Draw();
 
 	std::vector<std::vector<int>> GetMAP() { return MAP; }
+	int GetTileSize() { return TileSize; }
 	static StageMap& GetInstance();
 };
 
