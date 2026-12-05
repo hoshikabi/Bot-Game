@@ -306,19 +306,65 @@ void Player::ShotEnemy()
 	{
 		ChargeTime = GetNowCount() - ChargeStartTime;
 
+		float ratio = static_cast<float>(ChargeTime) / static_cast<float>(DRAG_DURATION_MAX);
+		if (ratio > 1.0f)ratio = 1.0f;
 		//時間に応じて予測線の長さを変える
-		float prevLength = 50.0f;
-		if (ChargeTime >= DRAG_DURATION_MAX) {
-			prevLength = 150.0f;
-		}
-		else if (ChargeTime >= DRAG_DURATION_MED)
+		float minLength = 50.0f;//最小
+		float maxLenght = 150.0f;//最大
+		float prevLength = minLength + (maxLenght - minLength) * ratio;//時間に応じて滑らかに変化させる
+		
+		//割合に応じて色を変化
+		int r = 0, g = 255, b = 0;
+		if (ratio < 0.5)
 		{
-			prevLength = 100.0f;
+			r = static_cast<int>(255 * (ratio * 20.0f));
+			g = 255;
 		}
+		else
+		{
+			//黄色→赤色
+			r = 255;
+			g = static_cast<int>(255 * (1.0f - (ratio - 0.5f) * 2.0f));
+		}
+		unsigned int arrowColor = GetColor(r, g, b);
+
 		int selectEnemy = playerhand[choice];
-		int targetX = enemy[selectEnemy].ex + static_cast<int>(-dirX * prevLength);
+		float startX = static_cast<float>(enemy[selectEnemy].ex);
+		float startY = static_cast<float>(enemy[selectEnemy].ey);
+
+		//飛ぶ方向ベクトル
+		float shootDirX = -dirX;
+		float shootDirY = -dirY;
+
+		float endX = startX + shootDirX * prevLength;
+		float endY = startY + shootDirY * prevLength;
+
+		//矢印の軸
+		DrawLineAA(startX, startY, endX, endY, arrowColor, 3.0f);
+
+		//矢印の先端の頂点を計算して描画
+		float headSize = 14.0f;
+		float perpX = -shootDirY;
+		float perpY = shootDirX;
+
+		float tipX = endX + shootDirX * (headSize * 0.5f);
+		float tipY = endY + shootDirY * (headSize * 0.5f);
+
+		float leftX = endX - shootDirX * headSize + perpX * (headSize * 0.6f);
+		float leftY = endY - shootDirY * headSize + perpY * (headSize * 0.6f);
+
+		float rightX = endX - shootDirX * headSize - perpX * (headSize * 0.6f);
+		float rightY = endY - shootDirY * headSize - perpY * (headSize * 0.6f);
+
+		DrawTriangleAA(tipX, tipY, leftX, leftY, rightX, rightY, arrowColor, TRUE);
+
+
+
+
+
+		/*int targetX = enemy[selectEnemy].ex + static_cast<int>(-dirX * prevLength);
 		int targetY = enemy[selectEnemy].ey + static_cast<int>(-dirY * prevLength);
-		DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));
+		DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));*/
 	}
 
 
