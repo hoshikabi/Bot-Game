@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <memory>
+#include <cmath>
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
@@ -21,6 +22,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
 	float playerX = 960;
 	float playerY = 540;
+	//プレイヤーが最後に向いていた方向（打つ方向に使う）。最初は右向き
+	float faceX = 1.0f;
+	float faceY = 0.0f;
+	//前のフレームでスペースキーが押されていたか（押しっぱなしで連続で打たないため）
+	bool wasShootKeyDown = false;
 	//map作成
 	Map map("MapData/map.csv");
 	//vectorでEnemyを作る
@@ -55,6 +61,40 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		{
 			playerX += 5;
 		}
+
+		//---- 打つ（仮：プレイヤーチームの処理ができたら置きかえる） ----
+		//矢印キーから、今向いている方向を作る
+		float inputX = 0.0f;
+		float inputY = 0.0f;
+		if (CheckHitKey(KEY_INPUT_LEFT))  { inputX -= 1.0f; }
+		if (CheckHitKey(KEY_INPUT_RIGHT)) { inputX += 1.0f; }
+		if (CheckHitKey(KEY_INPUT_UP))    { inputY -= 1.0f; }
+		if (CheckHitKey(KEY_INPUT_DOWN))  { inputY += 1.0f; }
+		//どれかの矢印キーが押されていたら、向きを更新する
+		if (inputX != 0.0f || inputY != 0.0f)
+		{
+			//斜めでも長さが1になるようにそろえる
+			float length = std::sqrt(inputX * inputX + inputY * inputY);
+			faceX = inputX / length;
+			faceY = inputY / length;
+		}
+
+		//スペースキーを「押した瞬間」だけ打つ
+		bool isShootKeyDown = CheckHitKey(KEY_INPUT_SPACE) != 0;
+		if (isShootKeyDown == true && wasShootKeyDown == false)
+		{
+			//捕まっているEnemyを1体さがして、向いている方向に打つ
+			for (int i = 0; i < enemyis.size(); i++)
+			{
+				if (enemyis[i]->IsAttached() == true)
+				{
+					enemyis[i]->Shoot(faceX, faceY);
+					//1回に打つのは1体だけ
+					break;
+				}
+			}
+		}
+		wasShootKeyDown = isShootKeyDown;
 
 
 		//呼び出す

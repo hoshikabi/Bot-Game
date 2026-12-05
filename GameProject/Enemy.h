@@ -2,7 +2,7 @@
 #include"EnemyState.h"
 class Player;
 
-class Enemy 
+class Enemy
 {
 public:
     //コンストラクタ
@@ -16,8 +16,16 @@ public:
     void Draw() const;
     //Enemyの座標を返す
     bool IsAttached() const;
+    //逃げる範囲に入っているか判定する
+    bool IsInEscapeRange(float playerX, float playerY)const;
+    //プレイヤーに打たれたときを判定する
+    bool IsShot() const;
     //CPU 同士の当たり判定の関数を作る
     void CheckHitEnemy(const Enemy& other, float playerX, float playerY);
+    //プレイヤーに打たれたときに呼ぶ（dirX, dirY は飛ぶ方向。長さ1にしてから渡す）
+    void Shoot(float dirX, float dirY);
+    //Enemyが逃げているまたは歩いているを判定する
+    bool IsFree() const;
 private:
     EnemyState state = EnemyState::Walk;
     //円の半径
@@ -35,13 +43,11 @@ private:
     //鬼の中心から見た、くっついた位置
     float offsetX;
     float offsetY;
-    //鬼またはCPUにくっついているか判断する
-    bool isAttached = false;
-   
+
     int randomMoveTimer = 100;
 
     int imageHandle;
-   
+
     //当たった瞬間
     void CheckHitPlayer(float playerX, float playerY);
     //Enemyが逃げる処理を作る
@@ -50,4 +56,6 @@ private:
     void EnemyWalk(float playerX, float playerY);
     //EnemyがPlayerにくっつく処理を作る
     void CatchPlayer(float playerX, float playerY);
+    //Enemyが動く関数
+    void enemyMove();
 };
