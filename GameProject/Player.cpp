@@ -92,22 +92,40 @@ void Player::Update()
 
 void Player::Move()
 {
+	float curentMoveSpeed = static_cast<float>(MOVE_SPEED);
+	//チャージ時の移動速度を低下
+	if(isCharge)
+	{
+		curentMoveSpeed *= 0.8f;
+	}
+
 	if (CheckHitKey(KEY_INPUT_W))
 	{
-		posY -= MOVE_SPEED;
+		posY -= curentMoveSpeed;
 	}
 	if (CheckHitKey(KEY_INPUT_S))
 	{
-		posY += MOVE_SPEED;
+		posY += curentMoveSpeed;
 	}
 	if (CheckHitKey(KEY_INPUT_A))
 	{
-		posX -= MOVE_SPEED;
+		posX -= curentMoveSpeed;
 	}
 	if (CheckHitKey(KEY_INPUT_D))
 	{
-		posX += MOVE_SPEED;
+		posX += curentMoveSpeed;
 	}
+
+	float moveX = posX;
+	float moveY = posY;
+	if (posX - moveX != 0.0f && posY - moveY != 0.0f)
+	{
+		posX = moveX + (posX - moveX) * DIAGONAL_FACTOR;
+		posY = moveY + (posY - moveY) * DIAGONAL_FACTOR;
+	}
+	
+
+
 	if (posX < 32) posX = 32;
 	if (posX > 1888) posX = 1888;
 
