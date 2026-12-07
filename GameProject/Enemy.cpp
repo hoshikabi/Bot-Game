@@ -70,42 +70,49 @@ bool Enemy::IsShot() const
     return state == EnemyState::Fly;
 }
 
-void Enemy::CheckHitEnemy(const Enemy &other, float playerX, float playerY)
+void Enemy::CheckHitEnemy(const Enemy& other, float playerX, float playerY)
 {
-    if (state == EnemyState::PlayerCatch || other.IsAttached() == false)
+    // PlayerにくっついているEnemyは、その場から動かさない
+    if (IsAttached())
     {
-        //くっつかなくていいので終わる
         return;
     }
 
-    // 移動後のCPUとCPU同氏の座標の差
+    // 2体のEnemyの中心間の距離を調べる
     const float diffX = x - other.x;
     const float diffY = y - other.y;
-    const float distanceSquared = diffX * diffX + diffY * diffY;//三平方の定理からそれぞれの中心からの距離を出す
+    const float distanceSquared = diffX * diffX + diffY * diffY;
 
+    // Enemy同士が触れる距離。各Enemyの半径を足す
     const float touchDistance = radius + other.radius;
-    //中心からの距離が半径の合計以下だったら
-    if (distanceSquared <= touchDistance * touchDistance)
+
+    // 重なっていなければ、何もしない
+    if (distanceSquared > touchDistance * touchDistance)
     {
-        // ここまで来たら、2つの円が触れているか、重なっている
-        if (distanceSquared == 0)
-        {
-            x = other.x + touchDistance;
-            y = other.y;
-        }
-        else
-        {
-            //Xの過ぎた分の押し戻し
-            x += diffX / sqrt(distanceSquared) * (touchDistance - sqrt(distanceSquared));
-            //Yの過ぎた文の押し戻し
-            y += diffY / sqrt(distanceSquared) * (touchDistance - sqrt(distanceSquared));
-        }
-        //押し戻した後、鬼の中心から見たCPUの位置を保存する
+        return;
+    }
+
+    const float distance = sqrt(distanceSquared);
+
+    if (distance == 0.0f)
+    {
+        // 中心が完全に同じ位置の場合は、横に押し出す
+        x = other.x + touchDistance;
+    }
+    else
+    {
+        // 重なった分だけ、このEnemyを相手から遠ざける
+        const float overlap = touchDistance - distance;
+        x += diffX / distance * overlap;
+        y += diffY / distance * overlap;
+    }
+
+    // 相手がPlayerにくっついている場合は、接触したEnemyも捕まる
+    if (other.IsAttached())
+    {
         offsetX = x - playerX;
         offsetY = y - playerY;
-        //状態をPlayerCatchに変更し、くっついたことを示す
         state = EnemyState::PlayerCatch;
-
     }
 }
 

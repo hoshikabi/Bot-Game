@@ -34,9 +34,39 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
 	for (int i = 0; i < 10; i++)
 	{
-		enemyis.push_back(
-			std::make_unique<Enemy>(300 + i * 80, 300)
-		);
+		float x;
+		float y;
+		bool canPlace;
+
+		do
+		{
+			// 画面端から64ピクセル内側の範囲で候補位置を決める
+			x = 64.0f + static_cast<float>(std::rand() % (1920 - 128));
+			y = 64.0f + static_cast<float>(std::rand() % (1080 - 128));
+			canPlace = true;
+
+			// Playerから十分離れているか確認する
+			float playerDx = x - playerX;
+			float playerDy = y - playerY;
+			if (playerDx * playerDx + playerDy * playerDy < 160.0f * 160.0f)
+			{
+				canPlace = false;
+			}
+
+			// すでに置いたEnemyから十分離れているか確認する
+			for (const auto& enemy : enemyis)
+			{
+				float dx = x - enemy->x;
+				float dy = y - enemy->y;
+				if (dx * dx + dy * dy < 80.0f * 80.0f)
+				{
+					canPlace = false;
+					break;
+				}
+			}
+		} while (!canPlace);
+
+		enemyis.push_back(std::make_unique<Enemy>(x, y));
 	}
 
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
