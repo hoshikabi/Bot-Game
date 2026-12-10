@@ -36,8 +36,9 @@ private:
 public:
 	void Init();
 	void LosdStage();
-	void Collision();
 	void Draw();
+
+	int Calculation();//一マスの大きさを計算
 
 	std::vector<std::vector<int>> GetMAP() { return MAP; }
 	int GetTileSize() { return TileSize; }
