@@ -7,7 +7,7 @@
 using namespace std;
 //Enemyの初期化
 Enemy::Enemy(float startX, float startY)
-    : x(startX), y(startY),speed(2.0f), Runaway(200.0f),moveX(0.0f), moveY(0.0f),
+    : x(startX), y(startY),speed(2.0f), Runaway(200.0f),moveX(0.0f), moveY(0.0f), flySpeed(10.0f),
     imageHandle(LoadGraph("image/Enemy.png"))
 {
 }
@@ -44,6 +44,7 @@ void Enemy::Shoot(float dirX, float dirY)
     moveX = dirX;
     moveY = dirY;
     //状態を飛んでいるに変更する
+    flySpeed = 10.0f;
     state = EnemyState::Fly;
 }
 
@@ -70,10 +71,10 @@ bool Enemy::IsShot() const
     return state == EnemyState::Fly;
 }
 
-void Enemy::CheckHitEnemy(const Enemy& other, float playerX, float playerY)
+void Enemy::CheckHitEnemy(Enemy& other, float playerX, float playerY)
 {
     // PlayerにくっついているEnemyは、その場から動かさない
-    if (IsAttached())
+    if (IsAttached() || IsShot())
     {
         return;
     }
@@ -108,12 +109,38 @@ void Enemy::CheckHitEnemy(const Enemy& other, float playerX, float playerY)
     }
 
     // 相手がPlayerにくっついている場合は、接触したEnemyも捕まる
-    if (other.IsAttached())
+    //if (other.IsAttached() && !IsShot())
+    //{
+    //    offsetX = x - playerX;
+    //    offsetY = y - playerY;
+    //    //state = EnemyState::PlayerCatch;
+    //}
+	// どちらかが飛んでいる場合は、もう一方を捕まえる
+	if (IsShot() && other.IsFree()) // 自分が飛んでいて、相手が自由な状態なら
+	{
+		leader = &other; 
+		offsetX = x - other.x;
+		offsetY = y - other.y;
+        other.EnemyCount++;
+		state = EnemyState::EnemyCatch;
+
+	}
+	if (IsFree() && other.IsShot())// 相手が飛んでいて、自分が自由な状態なら
     {
-        offsetX = x - playerX;
-        offsetY = y - playerY;
-        state = EnemyState::PlayerCatch;
-    }
+		other.leader = this;
+		other.offsetX = other.x - x;
+		other.offsetY = other.y - y;
+		this->EnemyCount++;
+		other.state = EnemyState::EnemyCatch;
+	}
+	if (state == EnemyState::EnemyCatch && other.state == EnemyState:: Fly && leader != nullptr && leader != &other)
+	{
+		other.leader = leader;
+		other.offsetX = other.x - leader->x;
+		other.offsetY = other.y - leader->y;
+		leader->EnemyCount++;
+		other.state = EnemyState::EnemyCatch;
+	}
 }
 
 void Enemy::CheckHitPlayer(float playerX, float playerY)
@@ -208,9 +235,24 @@ void Enemy::enemyMove()
     //移動前のX座標とY座標を取得する
     prevX = x;
     prevY = y;
-    //speedを掛けて逃げる
-    x += moveX * speed;
-    y += moveY * speed;
+	//飛んでいるときは、flySpeedを掛けて移動する
+	if (state == EnemyState::Fly)
+	{
+		x += moveX * flySpeed;
+		y += moveY * flySpeed;
+	}
+    else
+    {
+        //speedを掛けて逃げる
+        x += moveX * speed / ( 1 + EnemyCount * 0.5);
+        y += moveY * speed / ( 1 + EnemyCount * 0.5);
+    }
+}
+
+void Enemy::CatchEnemy()
+{
+	x = leader->x + offsetX;
+	y = leader->y + offsetY;
 }
 
 //フレーム更新
@@ -242,12 +284,23 @@ void Enemy::Update(float playerX, float playerY)
         break;
 
 	case EnemyState::Fly://飛ぶ状態の処理
+        enemyMove();
+		//飛んでいる間は徐々に速度を落とす
+		flySpeed -= 0.05f;
+		if (flySpeed <= 0.0f)//速度が0になったら歩く状態に戻す
+		{
+			flySpeed = 0.0f;
+			state = EnemyState::Walk;
+		}
         break;
 
 	case EnemyState::EnemyCatch://CPUにくっついた状態の処理
-        break;
-
-    default:
+		if (leader == nullptr)//リーダーがいない場合は何もしない
+        {
+            break;
+        }
+		//リーダーがいる場合はリーダーの位置にくっつく
+        CatchEnemy();
         break;
     }
 }

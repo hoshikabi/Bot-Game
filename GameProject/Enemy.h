@@ -21,7 +21,7 @@ public:
     //プレイヤーに打たれたときを判定する
     bool IsShot() const;
     //CPU 同士の当たり判定の関数を作る
-    void CheckHitEnemy(const Enemy& other, float playerX, float playerY);
+    void CheckHitEnemy(Enemy& other, float playerX, float playerY);
     //プレイヤーに打たれたときに呼ぶ（dirX, dirY は飛ぶ方向。長さ1にしてから渡す）
     void Shoot(float dirX, float dirY);
     //Enemyが逃げているまたは歩いているを判定する
@@ -34,6 +34,8 @@ private:
     float speed;
     //Playerが一定の距離に来ると逃げる
     float Runaway;
+	//飛んでいるときの移動速度
+	float flySpeed = 10.0f;
     //Enemyの移動方向
     float moveX;
     float moveY;
@@ -43,6 +45,10 @@ private:
     //鬼の中心から見た、くっついた位置
     float offsetX;
     float offsetY;
+    //リーダーを覚える変数
+    Enemy* leader = nullptr;
+	//Enemyのくっついている数を数える変数
+	int EnemyCount = 0;
 
     int randomMoveTimer = 100;
 
@@ -58,4 +64,6 @@ private:
     void CatchPlayer(float playerX, float playerY);
     //Enemyが動く関数
     void enemyMove();
+	//Enemyをくっつける関数
+	void CatchEnemy();
 };
