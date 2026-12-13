@@ -109,12 +109,17 @@ void Enemy::CheckHitEnemy(Enemy& other, float playerX, float playerY)
     }
 
     // 相手がPlayerにくっついている場合は、接触したEnemyも捕まる
-    //if (other.IsAttached() && !IsShot())
-    //{
-    //    offsetX = x - playerX;
-    //    offsetY = y - playerY;
-    //    //state = EnemyState::PlayerCatch;
-    //}
+    if (other.IsAttached())
+    {
+        offsetX = x - playerX;
+        offsetY = y - playerY;
+        if (state == EnemyState::EnemyCatch && leader != nullptr && leader->EnemyCount > 0)
+        {
+			leader->EnemyCount--;
+        }
+        state = EnemyState::PlayerCatch;
+        EnemyCount = 0;
+    }
 	// どちらかが飛んでいる場合は、もう一方を捕まえる
 	if (IsShot() && other.IsFree()) // 自分が飛んでいて、相手が自由な状態なら
 	{
