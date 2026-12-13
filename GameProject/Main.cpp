@@ -147,7 +147,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		}
 
 		//描画
-		DrawCircle(playerX, playerY, 32, GetColor(255, 0, 0));
+		DrawCircle(static_cast<int>(playerX), static_cast<int>(playerY), 32, GetColor(255, 0, 0));
 		for (int i = 0; i < enemyis.size(); i++)
 		{
 			enemyis[i]->Draw();

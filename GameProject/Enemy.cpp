@@ -245,8 +245,8 @@ void Enemy::enemyMove()
     else
     {
         //speedを掛けて逃げる
-        x += moveX * speed / ( 1 + EnemyCount * 0.5);
-        y += moveY * speed / ( 1 + EnemyCount * 0.5);
+        x += moveX * speed / ( 1 + EnemyCount * 0.5f);
+        y += moveY * speed / ( 1 + EnemyCount * 0.5f);
     }
 }
 
