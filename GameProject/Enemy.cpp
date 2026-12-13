@@ -175,6 +175,7 @@ void Enemy::CheckHitPlayer(float playerX, float playerY)
         offsetY = y - playerY;
         //状態をPlayerCatchに変更し、くっついたことを示す
         state = EnemyState::PlayerCatch;
+        EnemyCount = 0;
     }
 }
 
@@ -297,6 +298,14 @@ void Enemy::Update(float playerX, float playerY)
 	case EnemyState::EnemyCatch://CPUにくっついた状態の処理
 		if (leader == nullptr)//リーダーがいない場合は何もしない
         {
+            break;
+        }
+        if (leader->state == EnemyState::PlayerCatch)
+        {
+			offsetX = x - playerX;
+			offsetY = y - playerY;
+			state = EnemyState::PlayerCatch;
+			Enemy::CheckHitPlayer(playerX, playerY);
             break;
         }
 		//リーダーがいる場合はリーダーの位置にくっつく
