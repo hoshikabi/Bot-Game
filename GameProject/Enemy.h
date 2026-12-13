@@ -14,11 +14,14 @@ public:
     float y;
     //描画
     void Draw() const;
-    //Enemyの座標を返す
-    bool IsAttached() const;
+	//鬼に捕まっているか
+    bool IsAttached() const
+    {
+        return state == EnemyState::PlayerCatch;
+    }
     //逃げる範囲に入っているか判定する
     bool IsInEscapeRange(float playerX, float playerY)const;
-    //プレイヤーに打たれたときを判定する
+    //飛んでいるかを判定する
     bool IsShot() const;
     //CPU 同士の当たり判定の関数を作る
     void CheckHitEnemy(Enemy& other, float playerX, float playerY);
@@ -42,7 +45,8 @@ private:
     //移動前の座標
     float prevX;
     float prevY;
-    //鬼の中心から見た、くっついた位置
+    // PlayerCatch のとき：鬼から見たずれ
+    // EnemyCatch のとき：リーダーから見たずれ
     float offsetX;
     float offsetY;
     //リーダーを覚える変数

@@ -26,11 +26,6 @@ void Enemy::Draw() const
     DrawRotaGraph(static_cast<int>(x), static_cast<int>(y), 0.167 ,0,imageHandle, TRUE);
 }
 
-bool Enemy::IsAttached() const
-{
-    return state == EnemyState::PlayerCatch;
-}
-
 //プレイヤーに打たれたとき
 void Enemy::Shoot(float dirX, float dirY)
 {
@@ -43,8 +38,9 @@ void Enemy::Shoot(float dirX, float dirY)
     //飛ぶ方向を覚えておく（Fly の間はこの方向に進む）
     moveX = dirX;
     moveY = dirY;
-    //状態を飛んでいるに変更する
+	//飛ぶ速度を初期化する
     flySpeed = 10.0f;
+    //状態を飛んでいるに変更する
     state = EnemyState::Fly;
 }
 
@@ -73,7 +69,7 @@ bool Enemy::IsShot() const
 
 void Enemy::CheckHitEnemy(Enemy& other, float playerX, float playerY)
 {
-    // PlayerにくっついているEnemyは、その場から動かさない
+    // PlayerにくっついているまたはとんでいるときEnemyは、その場から動かさない
     if (IsAttached() || IsShot())
     {
         return;
@@ -249,7 +245,7 @@ void Enemy::enemyMove()
 	}
     else
     {
-        //speedを掛けて逃げる
+		//speedを掛けて逃げるまたは歩く処理をする。EnemyCountが増えると、移動速度を遅くする
         x += moveX * speed / ( 1 + EnemyCount * 0.5f);
         y += moveY * speed / ( 1 + EnemyCount * 0.5f);
     }
