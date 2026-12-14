@@ -8,7 +8,7 @@ using namespace std;
 //Enemyの初期化
 Enemy::Enemy(float startX, float startY)
     : x(startX), y(startY),speed(2.0f), Runaway(200.0f),moveX(0.0f), moveY(0.0f), flySpeed(10.0f),
-    imageHandle(LoadGraph("image/Enemy.png"))
+    imageHandle(LoadGraph("Img/Enemy.png"))
 {
 }
 //敵の描画
@@ -49,11 +49,11 @@ bool Enemy::IsFree() const
 	return state == EnemyState::Walk || state == EnemyState::Escape;
 }
 
-bool Enemy::IsInEscapeRange(float playerX, float playerY) const
+bool Enemy::IsInEscapeRange(const Player& player) const
 {
     //Playerとの距離
-    float dx = x - playerX;
-    float dy = y - playerY;
+    float dx = x - player.GetX();
+    float dy = y - player.GetY();
 
     //PlayerとEnemyの距離を二乗する
     float distances = dx * dx + dy * dy;
@@ -67,7 +67,7 @@ bool Enemy::IsShot() const
     return state == EnemyState::Fly;
 }
 
-void Enemy::CheckHitEnemy(Enemy& other, float playerX, float playerY)
+void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 {
     // PlayerにくっついているまたはとんでいるときEnemyは、その場から動かさない
     if (IsAttached() || IsShot())
@@ -107,8 +107,8 @@ void Enemy::CheckHitEnemy(Enemy& other, float playerX, float playerY)
     // 相手がPlayerにくっついている場合は、接触したEnemyも捕まる
     if (other.IsAttached())
     {
-        offsetX = x - playerX;
-        offsetY = y - playerY;
+        offsetX = x - player.GetX();
+        offsetY = y - player.GetY();
         if (state == EnemyState::EnemyCatch && leader != nullptr && leader->EnemyCount > 0)
         {
 			leader->EnemyCount--;
@@ -144,14 +144,14 @@ void Enemy::CheckHitEnemy(Enemy& other, float playerX, float playerY)
 	}
 }
 
-void Enemy::CheckHitPlayer(float playerX, float playerY)
+void Enemy::CheckHitPlayer(const Player& player)
 {
     // 仮のプレイヤーの中心と半径
     const float playerRadius = 32.0f;
 
     // 移動後のCPUとプレイヤーの中心座標の差
-    const float diffX = x - playerX;
-    const float diffY = y - playerY;
+    const float diffX = x - player.GetX();
+    const float diffY = y - player.GetY();
     const float distanceSquared = diffX * diffX + diffY * diffY;//三平方の定理からそれぞれの中心からの距離を出す
 
     const float touchDistance = radius + playerRadius;
@@ -161,8 +161,8 @@ void Enemy::CheckHitPlayer(float playerX, float playerY)
         // ここまで来たら、2つの円が触れているか、重なっている
         if (distanceSquared == 0)
         {
-            x = playerX + touchDistance;
-            y = playerY;
+            x = player.GetX() + touchDistance;
+            y = player.GetY();
         }
         else
         {
@@ -172,19 +172,19 @@ void Enemy::CheckHitPlayer(float playerX, float playerY)
             y += diffY / sqrt(distanceSquared) * (touchDistance - sqrt(distanceSquared));
         }
         //押し戻した後、鬼の中心から見たCPUの位置を保存する
-        offsetX = x - playerX;
-        offsetY = y - playerY;
+        offsetX = x - player.GetX();
+        offsetY = y - player.GetY();
         //状態をPlayerCatchに変更し、くっついたことを示す
         state = EnemyState::PlayerCatch;
         EnemyCount = 0;
     }
 }
 
-void Enemy::EnemyEscape(float playerX, float playerY)
+void Enemy::EnemyEscape(const Player& player)
 {
     //Playerとの距離
-    float dx = x - playerX;
-    float dy = y - playerY;
+    float dx = x - player.GetX();
+    float dy = y - player.GetY();
 
     //PlayerとEnemyの距離を二乗する
     float distances = dx * dx + dy * dy;
@@ -201,7 +201,7 @@ void Enemy::EnemyEscape(float playerX, float playerY)
     
 }
 
-void Enemy::EnemyWalk(float playerX, float playerY)
+void Enemy::EnemyWalk(const Player& player)
 {
     {
         // 方向を保つ時間が切れたら、新しい方向を選ぶ
@@ -224,11 +224,11 @@ void Enemy::EnemyWalk(float playerX, float playerY)
 	Enemy::enemyMove();
 }
 
-void Enemy::CatchPlayer(float playerX, float playerY)
+void Enemy::CatchPlayer(const Player& player)
 {
  
-    x = playerX + offsetX;
-    y = playerY + offsetY;
+    x = player.GetX() + offsetX;
+    y = player.GetY() + offsetY;
     
 }
 
@@ -258,31 +258,31 @@ void Enemy::CatchEnemy()
 }
 
 //フレーム更新
-void Enemy::Update(float playerX, float playerY)
+void Enemy::Update(const Player& player)
 {
 	//スイッチ文で状態ごとに処理を分ける
     switch (state)
     {
 	case EnemyState::Walk: //歩く状態の処理
-		Enemy::EnemyWalk(playerX, playerY);
-        if (Enemy::IsInEscapeRange(playerX, playerY) == true && state == EnemyState::Walk)
+		Enemy::EnemyWalk(player);
+        if (Enemy::IsInEscapeRange(player) == true && state == EnemyState::Walk)
         {
             state = EnemyState::Escape;
         }
-        Enemy::CheckHitPlayer(playerX, playerY);
+        Enemy::CheckHitPlayer(player);
         break;
 
 	case EnemyState::Escape: //逃げる状態の処理
-		Enemy::EnemyEscape(playerX, playerY);
-        if (Enemy::IsInEscapeRange(playerX, playerY) != true && state == EnemyState::Escape)
+		Enemy::EnemyEscape(player);
+        if (Enemy::IsInEscapeRange(player) != true && state == EnemyState::Escape)
         {
 			state = EnemyState::Walk;
         }
-        Enemy::CheckHitPlayer(playerX, playerY);
+        Enemy::CheckHitPlayer(player);
         break;
 
 	case EnemyState::PlayerCatch: //くっついた状態の処理
-        Enemy::CatchPlayer(playerX, playerY);
+        Enemy::CatchPlayer(player);
         break;
 
 	case EnemyState::Fly://飛ぶ状態の処理
@@ -303,14 +303,40 @@ void Enemy::Update(float playerX, float playerY)
         }
         if (leader->state == EnemyState::PlayerCatch)
         {
-			offsetX = x - playerX;
-			offsetY = y - playerY;
+			offsetX = x - player.GetX();
+			offsetY = y - player.GetY();
 			state = EnemyState::PlayerCatch;
-			Enemy::CheckHitPlayer(playerX, playerY);
+			Enemy::CheckHitPlayer(player);
             break;
         }
 		//リーダーがいる場合はリーダーの位置にくっつく
         CatchEnemy();
         break;
     }
+}
+
+void Enemy::SetOffset(float offX, float offY)
+{
+	offsetX = offX;
+	offsetY = offY;
+}
+
+float Enemy::GetRadius()const { return radius; }
+
+void Enemy::Shoot(float dirX, float dirY, float power) {
+    // 捕まっているEnemyだけ打てる
+    if (state != EnemyState::PlayerCatch)
+    {
+        return;
+    }
+
+    // 飛ぶ方向を覚えておく（Fly の間はこの方向に進む）
+    moveX = dirX;
+    moveY = dirY;
+
+    // 飛ぶ速度を power に合わせて設定する（例：power をそのまま使うか倍率をかける）
+    flySpeed = power; // ※もし遅すぎる/速すぎる場合は power * 0.1f などで調整してください
+
+    // 状態を飛んでいるに変更する
+    state = EnemyState::Fly;
 }

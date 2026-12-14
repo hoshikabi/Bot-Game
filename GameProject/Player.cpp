@@ -1,5 +1,6 @@
 #include"DxLib.h"
 #include"Player.h"
+#include"Enemy.h"
 #include<cmath>
 #include<vector>
 
@@ -7,7 +8,7 @@ namespace
 {
 	constexpr int SPAWN_X = 960;
 	constexpr int SPAWN_Y = 540;
-	constexpr float  MOVE_SPEED = 2.0f;
+	constexpr float  MOVE_SPEED = 3.0f;
 	constexpr float DIAGONAL_FACTOR = 0.707f;
 
 	//引っ張った時間
@@ -29,10 +30,10 @@ Player::Player() :posX(SPAWN_X), posY(SPAWN_Y)
 {
 	Img = LoadGraph("Img/Player.png");
 
-	// 敵（仮）の配置位置
-	enemy[0] = { 1100, 540, 20 };
-	enemy[1] = { 800, 400, 20 };
-	enemy[2] = { 1200, 700, 20 };
+	//// 敵（仮）の配置位置
+	//enemy[0] = { 1100, 540, 20 };
+	//enemy[1] = { 800, 400, 20 };
+	//enemy[2] = { 1200, 700, 20 };
 }
 
 Player::~Player()
@@ -42,10 +43,10 @@ Player::~Player()
 
 void Player::Draw()
 {
-	DrawExtendGraph(posX,posY,posX + size,posY + size,Img,TRUE);
+	DrawExtendGraph(static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posX + size), static_cast<int>(posY + size), Img, TRUE);
 	//DrawFormatString(0, 0, GetColor(255, 255, 255),"x:%d y:%d", posX, posY);
 	// 敵の描画
-	for (int i = 0; i < ENEMY_COUNT; i++)
+	/*for (int i = 0; i < ENEMY_COUNT; i++)
 	{
 		enemy[i].EnemyColor = GetColor(0, 255, 0);
 
@@ -59,8 +60,8 @@ void Player::Draw()
 			enemy[selectEnemy].EnemyColor = GetColor(255, 255, 255);
 		}
 
-		DrawCircle(enemy[i].ex,enemy[i].ey,enemy[i].er,enemy[i].EnemyColor,TRUE);
-	}
+		DrawCircle(enemy[i].ex,enemy[i].ey,enemy[i].er,enemy[i].EnemyColor,TRUE);*/
+	/*}
 
 	for (int i = 0; i < ENEMY_COUNT; i++)
 	{
@@ -69,6 +70,13 @@ void Player::Draw()
 			DrawString(20, 20,"ATTACHED",GetColor(255, 255, 255));
 			break;
 		}
+	}*/
+
+	if (!playerhand.empty())
+	{
+		Enemy* selectEnemy = playerhand[choice];
+		DrawCircle(static_cast<int>(selectEnemy->x), static_cast<int>(selectEnemy->y),
+			static_cast<int>(selectEnemy->radius), GetColor(255, 255, 255), FALSE);
 	}
 
 #ifdef _DEBUG
@@ -77,12 +85,12 @@ void Player::Draw()
 
 }
 
-void Player::Update()
+void Player::Update(std::vector<Enemy*>& enemies)
 {
 	currentMouse = GetMouseInput();
-	MoveShotEnemy();
-	HitEnemy();
-	PushEnemy();
+	/*MoveShotEnemy();*/
+	HitEnemy(enemies);
+	/*PushEnemy();*/
 	ChoiceEnemy();
 	ShotEnemy();
 	Move();
@@ -135,23 +143,23 @@ void Player::Move()
 
 
 
-bool Player::CheckHitCircle(const Player& player, const Enemy& enemy)
-{
-	double dx = enemy.ex - (player.posX + player.size/2);
-	double dy = enemy.ey - (player.posY + player.size/2);
-	double distance = (dx * dx) + (dy * dy);
-	double r_distance = (player.r + enemy.er);
-	if(distance <= r_distance * r_distance)
-	{
-		return true;
-	}
-	return false;
-}
+//bool Player::CheckHitCircle(const Player& player, const Enemy& enemy)
+//{
+//	double dx = enemy.ex - (player.posX + player.size/2);
+//	double dy = enemy.ey - (player.posY + player.size/2);
+//	double distance = (dx * dx) + (dy * dy);
+//	double r_distance = (player.r + enemy.er);
+//	if(distance <= r_distance * r_distance)
+//	{
+//		return true;
+//	}
+//	return false;
+//}
 
-void Player::HitEnemy()
+void Player::HitEnemy(std::vector<Enemy*>& enemies)
 {
-	float playerX = posX + size / 2.0f;//プレイヤーの中心座標X
-	float playerY = posY + size / 2.0f;//プレイヤーの中心座標Y
+	float playerX = GetX();
+	float playerY = GetY();
 
 	//マウスの座標とプレイヤーの中心からの方向ベクトル
 	int mouseX, mouseY;
@@ -168,108 +176,127 @@ void Player::HitEnemy()
 		aimDirY = mouseDy / mouseDist;
 	}
 
-	//選択中の敵のインデックスを取得
-	int selectEnemy = -1;
+	////選択中の敵のインデックスを取得
+	//int selectEnemy = -1;
+	//if (!playerhand.empty())
+	//{
+	//	selectEnemy = playerhand[choice];
+	//}
+	//handCount = 0;
+	//for (int i = 0; i < 3; i++)
+	//{
+	//	if (!enemy[i].isAttached && !enemy[i].isShot)
+	//	{
+	//		if (CheckHitCircle(*this, enemy[i]))
+	//		{
+	//			enemy[i].isAttached = true;
+	//			playerhand.push_back(i);
+	//			selectEnemy = playerhand[choice];
+
+	//			float dx = enemy[i].ex - playerX;
+	//			float dy = enemy[i].ey - playerY;
+
+	//			float distance = sqrtf(dx * dx + dy * dy);
+
+	//			if (distance == 0)
+	//			{
+	//				dx = 1;
+	//				dy = 0;
+	//				distance = 1;
+	//			}
+
+	//			float attachDistance = r + enemy[i].er;
+
+	//			enemy[i].offsetX =
+	//				dx / distance * attachDistance;
+
+	//			enemy[i].offsetY =
+	//				dy / distance * attachDistance;
+	//		}
+	//	}
+
+	//	if (enemy[i].isAttached)
+	//	{
+	//		//選択中の敵だけ、打つ方向をマウスの方向に合わせて位置を変える
+	//		if (i == selectEnemy)
+	//		{
+	//			float attachDistance = r + enemy[i].er;
+	//			enemy[i].offsetX = -aimDirX * attachDistance;
+	//			enemy[i].offsetY = -aimDirY * attachDistance;
+	//		}
+	//		enemy[i].ex =
+	//			static_cast<int>(playerX + enemy[i].offsetX);
+
+	//		enemy[i].ey =
+	//			static_cast<int>(playerY + enemy[i].offsetY);
+	//		/*ChoiceEnemy();*/
+	//	}
+	//}
+
+	for (Enemy* e : enemies)
+	{
+		if (e->IsAttached())
+		{
+			if (std::find(playerhand.begin(), playerhand.end(), e) == playerhand.end())
+			{
+				playerhand.push_back(e);
+			}
+		}
+	}
 	if (!playerhand.empty())
 	{
-		selectEnemy = playerhand[choice];
-	}
-	handCount = 0;
-	for (int i = 0; i < 3; i++)
-	{
-		if (!enemy[i].isAttached && !enemy[i].isShot)
-		{
-			if (CheckHitCircle(*this, enemy[i]))
-			{
-				enemy[i].isAttached = true;
-				playerhand.push_back(i);
-				selectEnemy = playerhand[choice];
+		if (choice >= static_cast<int>(playerhand.size())) choice = 0;
 
-				float dx = enemy[i].ex - playerX;
-				float dy = enemy[i].ey - playerY;
-
-				float distance = sqrtf(dx * dx + dy * dy);
-
-				if (distance == 0)
-				{
-					dx = 1;
-					dy = 0;
-					distance = 1;
-				}
-
-				float attachDistance = r + enemy[i].er;
-
-				enemy[i].offsetX =
-					dx / distance * attachDistance;
-
-				enemy[i].offsetY =
-					dy / distance * attachDistance;
-			}
-		}
-
-		if (enemy[i].isAttached)
-		{
-			//選択中の敵だけ、打つ方向をマウスの方向に合わせて位置を変える
-			if (i == selectEnemy)
-			{
-				float attachDistance = r + enemy[i].er;
-				enemy[i].offsetX = -aimDirX * attachDistance;
-				enemy[i].offsetY = -aimDirY * attachDistance;
-			}
-			enemy[i].ex =
-				static_cast<int>(playerX + enemy[i].offsetX);
-
-			enemy[i].ey =
-				static_cast<int>(playerY + enemy[i].offsetY);
-			/*ChoiceEnemy();*/
-		}
+		Enemy* selectEnemy = playerhand[choice];
+		float attachDistance = r + selectEnemy->GetRadius();
+		selectEnemy->SetOffset(-aimDirX * attachDistance, -aimDirY * attachDistance);
 	}
 }
 
 
-void Player::PushEnemy()
-{
-	for (int i = 0; i < 3; i++)
-	{
-		for (int j = i + 1; j < 3; j++)
-		{
-			// 中心座標の差
-			float dx = static_cast<float>(enemy[j].ex - enemy[i].ex);
-			float dy = static_cast<float>(enemy[j].ey - enemy[i].ey);
-			//二点間の距離
-			float distance = sqrtf(dx * dx + dy * dy);
-
-			//最小距離 
-			float minDistance =
-				static_cast<float>(enemy[i].er + enemy[j].er);
-
-			//重なっている場合
-			if (distance < minDistance)
-			{
-				//同じ座標にいる場合
-				if (distance == 0)
-				{
-					dx = 1.0f;
-					dy = 0.0f;
-					distance = 1.0f;
-				}
-
-				//重なっている距離
-				float overlap = minDistance - distance;
-
-				//押し戻し
-				float pushX = dx / distance * overlap / 2.0f;
-				float pushY = dy / distance * overlap / 2.0f;
-
-				enemy[i].ex -= static_cast<int>(ceilf(pushX));
-				enemy[i].ey -= static_cast<int>(ceilf(pushY));
-
-				enemy[j].ex += static_cast<int>(ceilf(pushX));
-				enemy[j].ey += static_cast<int>(ceilf(pushY));
-			}
-		}
-	}
-}
+//void Player::PushEnemy()
+//{
+//	for (int i = 0; i < 3; i++)
+//	{
+//		for (int j = i + 1; j < 3; j++)
+//		{
+//			// 中心座標の差
+//			float dx = static_cast<float>(enemy[j].ex - enemy[i].ex);
+//			float dy = static_cast<float>(enemy[j].ey - enemy[i].ey);
+//			//二点間の距離
+//			float distance = sqrtf(dx * dx + dy * dy);
+//
+//			//最小距離 
+//			float minDistance =
+//				static_cast<float>(enemy[i].er + enemy[j].er);
+//
+//			//重なっている場合
+//			if (distance < minDistance)
+//			{
+//				//同じ座標にいる場合
+//				if (distance == 0)
+//				{
+//					dx = 1.0f;
+//					dy = 0.0f;
+//					distance = 1.0f;
+//				}
+//
+//				//重なっている距離
+//				float overlap = minDistance - distance;
+//
+//				//押し戻し
+//				float pushX = dx / distance * overlap / 2.0f;
+//				float pushY = dy / distance * overlap / 2.0f;
+//
+//				enemy[i].ex -= static_cast<int>(ceilf(pushX));
+//				enemy[i].ey -= static_cast<int>(ceilf(pushY));
+//
+//				enemy[j].ex += static_cast<int>(ceilf(pushX));
+//				enemy[j].ey += static_cast<int>(ceilf(pushY));
+//			}
+//		}
+//	}
+//}
 void Player::DrawRect(unsigned int color,bool isFill)
 {
 	DrawCircle(static_cast<int>(posX + size/2), static_cast<int>(posY + size/2), static_cast<int>(r), color, isFill);
@@ -298,10 +325,10 @@ void Player::ShotEnemy()
 	int mouseX, mouseY;
 	GetMousePoint(&mouseX, &mouseY);
 
-	float PlayerX = posX + size / 2.0f;
-	float PlayerY = posY + size / 2.0f;
-	float dx = static_cast<float>(mouseX) - PlayerX;
-	float dy = static_cast<float>(mouseY) - PlayerY;
+	/*float PlayerX = posX + size / 2.0f;
+	float PlayerY = posY + size / 2.0f;*/
+	float dx = static_cast<float>(mouseX) - GetX();
+	float dy = static_cast<float>(mouseY) - GetY();
 	float distance = sqrtf(dx * dx + dy * dy);
 
 	float dirX = 1.0f;
@@ -346,9 +373,9 @@ void Player::ShotEnemy()
 		}
 		unsigned int arrowColor = GetColor(r, g, b);
 
-		int selectEnemy = playerhand[choice];
-		float startX = static_cast<float>(enemy[selectEnemy].ex);
-		float startY = static_cast<float>(enemy[selectEnemy].ey);
+		Enemy* selectEnemy = playerhand[choice];
+		float startX = static_cast<float>(selectEnemy->x);
+		float startY = static_cast<float>(selectEnemy->y);
 
 		//飛ぶ方向ベクトル
 		float shootDirX = -dirX;
@@ -400,25 +427,20 @@ void Player::ShotEnemy()
 			float power = -SHOT_POWER_MIN;
 			if (ChargeTime >= DRAG_DURATION_MAX)
 			{
-				power = -SHOT_POWER_MAX;
+				power = SHOT_POWER_MAX;
 			}
 			else if (ChargeTime >= DRAG_DURATION_MED)
 			{
-				power = -SHOT_POWER_MED;
+				power = SHOT_POWER_MED;
 			}
 
 
-			int selectEnemy = playerhand[choice];
-			enemy[selectEnemy].isAttached = false;
-			enemy[selectEnemy].isShot = true;
-			enemy[selectEnemy].vx = dirX * power;
-			enemy[selectEnemy].vy = dirY * power;
+			Enemy*selectEnemy = playerhand[choice];
+			selectEnemy->Shoot(-dirX, -dirY, power);
 
 			playerhand.erase(playerhand.begin() + choice);
-			if (playerhand.empty()) {
-				choice = 0;
-			}
-			else if (choice >= static_cast<int>(playerhand.size())) {
+			if (playerhand.empty() || choice >= static_cast<int>(playerhand.size()))
+			{
 				choice = 0;
 			}
 		}
@@ -429,24 +451,34 @@ void Player::ShotEnemy()
 	
 
 
-void Player::MoveShotEnemy()
-{
-	for (int i = 0; i < ENEMY_COUNT; i++)
-	{
-		if (enemy[i].isShot)
-		{
-			enemy[i].ex += static_cast<int>(enemy[i].vx);
-			enemy[i].ey += static_cast<int>(enemy[i].vy);
-			enemy[i].vx *= 0.98f; // 減速
-			enemy[i].vy *= 0.98f; // 減速
+//void Player::MoveShotEnemy()
+//{
+//	for (int i = 0; i < ENEMY_COUNT; i++)
+//	{
+//		if (enemy[i].isShot)
+//		{
+//			enemy[i].ex += static_cast<int>(enemy[i].vx);
+//			enemy[i].ey += static_cast<int>(enemy[i].vy);
+//			enemy[i].vx *= 0.98f; // 減速
+//			enemy[i].vy *= 0.98f; // 減速
+//
+//			float currentSpeed = sqrtf(enemy[i].vx * enemy[i].vx + enemy[i].vy * enemy[i].vy);
+//			if(currentSpeed < 0.5f){
+//				enemy[i].vx = 0.0f;
+//				enemy[i].vy = 0.0f;
+//				enemy[i].isShot = false;
+//			
+//			}
+//		}
+//	}
+//}
 
-			float currentSpeed = sqrtf(enemy[i].vx * enemy[i].vx + enemy[i].vy * enemy[i].vy);
-			if(currentSpeed < 0.5f){
-				enemy[i].vx = 0.0f;
-				enemy[i].vy = 0.0f;
-				enemy[i].isShot = false;
-			
-			}
-		}
-	}
+float Player::GetX()const
+{
+	return posX + size / 2.0f;;
+}
+
+float Player::GetY()const
+{
+	return posY + size / 2.0f;
 }

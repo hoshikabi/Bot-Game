@@ -1,22 +1,22 @@
 #pragma once
 #include<vector>
-class Enemy
-{
-public:
-	int ex, ey;//敵の中心座標
-	int er;//敵の半径
-
-	bool isAttached = false; // くっついているか
-	float offsetX = 0;       // プレイヤーの相対位置
-	float offsetY = 0;
-	int EnemyColor;
-	bool isShot = false;
-	float vx, vy; // 敵の発射時の移動速度
-};
+class Enemy;
+//{
+//public:
+//	int ex, ey;//敵の中心座標
+//	int er;//敵の半径
+//
+//	bool isAttached = false; // くっついているか
+//	float offsetX = 0;       // プレイヤーの相対位置
+//	float offsetY = 0;
+//	int EnemyColor;
+//	bool isShot = false;
+//	float vx, vy; // 敵の発射時の移動速度
+//};
 
 class Player
 {
-private:
+protected:
 	float posX, posY;
 	int r = 32;//プレイヤーの半径
 	int size = 64;
@@ -34,8 +34,8 @@ private:
 	float vx, vy;//引っ張った時の移動速度
 
 
-	Enemy enemy[3]; //仮の敵を保持
-	std::vector<int>playerhand; // プレイヤーが持っている敵を保持
+	//Enemy enemy[3]; //仮の敵を保持
+	std::vector<Enemy*>playerhand; // プレイヤーが持っている敵を保持
 	int handCount = 0;
 public:
 	/// <summary>
@@ -53,24 +53,24 @@ public:
 	/// <summary>
 	/// 更新
 	/// </summary>
-	void Update();
+	void Update(std::vector<Enemy*>&enemies);
 	/// <summary>
 	/// 移動
 	/// </summary>
 	void Move();
 
-	void PushEnemy();
+	/*void PushEnemy();*/
 	/// <summary>
 	/// Enemyに触れているか
 	/// </summary>
-	void HitEnemy(); // 敵にヒット時
+	void HitEnemy(std::vector<Enemy*>&enemies); // 敵にヒット時
 	/// <summary>
 	/// 当たり判定
 	/// </summary>
 	/// <param name="player">Playerオブジェクト</param>
 	/// <param name="enemy">Enemyオブジェクト</param>
 	/// <returns></returns>
-	bool CheckHitCircle(const Player& player, const Enemy& enemy);
+	/*bool CheckHitCircle(const Player& player, const Enemy& enemy);*/
 	/// <summary>
 /// 当たり判定可視化
 /// </summary>
@@ -85,5 +85,12 @@ public:
 	/// 発射軌道
 	/// </summary>
 	void ShotEnemy();
-	void MoveShotEnemy();
+	/// <summary>
+	/// 発射速度変化
+	/// </summary>
+	/*void MoveShotEnemy();*/
+
+	float GetX()const;
+
+	float GetY()const;
 };
