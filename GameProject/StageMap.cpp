@@ -110,5 +110,5 @@ void StageMap::Draw()
 //これをDrawRotaGraph3の拡大率に用いるとサイズに合わせて描画できる
 int StageMap::Calculation()
 {
-	return Config::DefaultSize / (Config::Height / MAP_HIGHT);//一マスの大きさを計算
+	return (Config::Height / MAP_HIGHT) / Config::DefaultSize;//一マスの大きさを計算
 }
