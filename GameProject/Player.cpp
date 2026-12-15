@@ -41,8 +41,10 @@ Player::~Player()
 
 void Player::Draw()
 {
-	DrawExtendGraph(static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posX + size), static_cast<int>(posY + size), Img, TRUE);
-
+	//DrawExtendGraph(static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posX + size), static_cast<int>(posY + size), Img, TRUE);
+	
+	float magnification = static_cast<float>(StageMap::GetInstance().Calculation());
+	DrawRotaGraph(GetX(), GetY(), 0.167f, 0.0, Img, TRUE);
 
 	if (!playerhand.empty())
 	{
