@@ -1,8 +1,11 @@
 #include"DxLib.h"
 #include"Player.h"
 #include"Enemy.h"
+#include"Config.h"
 #include<cmath>
 #include<vector>
+#include<algorithm>
+#include"StageMap.h"
 
 namespace
 {
@@ -29,11 +32,6 @@ namespace
 Player::Player() :posX(SPAWN_X), posY(SPAWN_Y) 
 {
 	Img = LoadGraph("Img/Player.png");
-
-	//// 敵（仮）の配置位置
-	//enemy[0] = { 1100, 540, 20 };
-	//enemy[1] = { 800, 400, 20 };
-	//enemy[2] = { 1200, 700, 20 };
 }
 
 Player::~Player()
@@ -44,33 +42,7 @@ Player::~Player()
 void Player::Draw()
 {
 	DrawExtendGraph(static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posX + size), static_cast<int>(posY + size), Img, TRUE);
-	//DrawFormatString(0, 0, GetColor(255, 255, 255),"x:%d y:%d", posX, posY);
-	// 敵の描画
-	/*for (int i = 0; i < ENEMY_COUNT; i++)
-	{
-		enemy[i].EnemyColor = GetColor(0, 255, 0);
 
-		if (enemy[i].isAttached)
-		{
-			enemy[i].EnemyColor = GetColor(255, 0, 0);
-		}
-		if (!playerhand.empty())
-		{
-			int selectEnemy = playerhand[choice];
-			enemy[selectEnemy].EnemyColor = GetColor(255, 255, 255);
-		}
-
-		DrawCircle(enemy[i].ex,enemy[i].ey,enemy[i].er,enemy[i].EnemyColor,TRUE);*/
-	/*}
-
-	for (int i = 0; i < ENEMY_COUNT; i++)
-	{
-		if (enemy[i].isAttached)
-		{
-			DrawString(20, 20,"ATTACHED",GetColor(255, 255, 255));
-			break;
-		}
-	}*/
 
 	if (!playerhand.empty())
 	{
@@ -88,9 +60,7 @@ void Player::Draw()
 void Player::Update(std::vector<Enemy*>& enemies)
 {
 	currentMouse = GetMouseInput();
-	/*MoveShotEnemy();*/
 	HitEnemy(enemies);
-	/*PushEnemy();*/
 	ChoiceEnemy();
 	ShotEnemy();
 	Move();
@@ -100,61 +70,95 @@ void Player::Update(std::vector<Enemy*>& enemies)
 
 void Player::Move()
 {
-	float curentMoveSpeed = static_cast<float>(MOVE_SPEED);
-	//チャージ時の移動速度を低下
-	if(isCharge)
+	float currentMoveSpeed = MOVE_SPEED;
+
+	if (isCharge)
 	{
-		curentMoveSpeed *= 0.8f;
+		currentMoveSpeed *= 0.8f;
 	}
 
-	if (CheckHitKey(KEY_INPUT_W))
+	float moveX = 0.0f;
+	float moveY = 0.0f;
+
+	if (CheckHitKey(KEY_INPUT_W)) moveY -= currentMoveSpeed;
+	if (CheckHitKey(KEY_INPUT_S)) moveY += currentMoveSpeed;
+	if (CheckHitKey(KEY_INPUT_A)) moveX -= currentMoveSpeed;
+	if (CheckHitKey(KEY_INPUT_D)) moveX += currentMoveSpeed;
+
+	// 斜め移動の速度調整
+	if (moveX != 0.0f && moveY != 0.0f)
 	{
-		posY -= curentMoveSpeed;
-	}
-	if (CheckHitKey(KEY_INPUT_S))
-	{
-		posY += curentMoveSpeed;
-	}
-	if (CheckHitKey(KEY_INPUT_A))
-	{
-		posX -= curentMoveSpeed;
-	}
-	if (CheckHitKey(KEY_INPUT_D))
-	{
-		posX += curentMoveSpeed;
+		moveX *= DIAGONAL_FACTOR;
+		moveY *= DIAGONAL_FACTOR;
 	}
 
-	float moveX = posX;
-	float moveY = posY;
-	if (posX - moveX != 0.0f && posY - moveY != 0.0f)
+	// StageMapからマップ情報を取得
+	StageMap& stageMap = StageMap::GetInstance();
+
+	const auto& map = stageMap.GetMAP();
+	int tileSize = stageMap.GetTileSize();
+
+	// マップの横幅と左端の位置
+	int mapWidth = static_cast<int>(map[0].size());
+	int mapOffsetX = (Config::Width - mapWidth * tileSize) / 2;
+
+	// 移動先が壁かどうかを調べる
+	auto CanMove = [&](float x, float y)
+		{
+			// プレイヤーの四隅
+			int left = static_cast<int>(x);
+			int right = static_cast<int>(x + size - 1);
+			int top = static_cast<int>(y);
+			int bottom = static_cast<int>(y + size - 1);
+
+			int gridX[2] =
+			{
+				(left - mapOffsetX) / tileSize,
+				(right - mapOffsetX) / tileSize
+			};
+
+			int gridY[2] =
+			{
+				top / tileSize,
+				bottom / tileSize
+			};
+
+			for (int gy : gridY)
+			{
+				for (int gx : gridX)
+				{
+					// マップの外なら移動できない
+					if (gy < 0 || gy >= map.size() ||
+						gx < 0 || gx >= map[gy].size())
+					{
+						return false;
+					}
+
+					// 2は壁なので移動できない
+					if (map[gy][gx] == 2)
+					{
+						return false;
+					}
+				}
+			}
+
+			return true;
+		};
+
+	// X方向の当たり判定
+	if (CanMove(posX + moveX, posY))
 	{
-		posX = moveX + (posX - moveX) * DIAGONAL_FACTOR;
-		posY = moveY + (posY - moveY) * DIAGONAL_FACTOR;
+		posX += moveX;
 	}
-	
 
-
-	if (posX < 32) posX = 32;
-	if (posX > 1888) posX = 1888;
-
-	if (posY < 32) posY = 32;
-	if (posY > 1048) posY = 1048;
+	// Y方向の当たり判定
+	if (CanMove(posX, posY + moveY))
+	{
+		posY += moveY;
+	}
 }
 
 
-
-//bool Player::CheckHitCircle(const Player& player, const Enemy& enemy)
-//{
-//	double dx = enemy.ex - (player.posX + player.size/2);
-//	double dy = enemy.ey - (player.posY + player.size/2);
-//	double distance = (dx * dx) + (dy * dy);
-//	double r_distance = (player.r + enemy.er);
-//	if(distance <= r_distance * r_distance)
-//	{
-//		return true;
-//	}
-//	return false;
-//}
 
 void Player::HitEnemy(std::vector<Enemy*>& enemies)
 {
@@ -175,63 +179,6 @@ void Player::HitEnemy(std::vector<Enemy*>& enemies)
 		aimDirX = mouseDx / mouseDist;
 		aimDirY = mouseDy / mouseDist;
 	}
-
-	////選択中の敵のインデックスを取得
-	//int selectEnemy = -1;
-	//if (!playerhand.empty())
-	//{
-	//	selectEnemy = playerhand[choice];
-	//}
-	//handCount = 0;
-	//for (int i = 0; i < 3; i++)
-	//{
-	//	if (!enemy[i].isAttached && !enemy[i].isShot)
-	//	{
-	//		if (CheckHitCircle(*this, enemy[i]))
-	//		{
-	//			enemy[i].isAttached = true;
-	//			playerhand.push_back(i);
-	//			selectEnemy = playerhand[choice];
-
-	//			float dx = enemy[i].ex - playerX;
-	//			float dy = enemy[i].ey - playerY;
-
-	//			float distance = sqrtf(dx * dx + dy * dy);
-
-	//			if (distance == 0)
-	//			{
-	//				dx = 1;
-	//				dy = 0;
-	//				distance = 1;
-	//			}
-
-	//			float attachDistance = r + enemy[i].er;
-
-	//			enemy[i].offsetX =
-	//				dx / distance * attachDistance;
-
-	//			enemy[i].offsetY =
-	//				dy / distance * attachDistance;
-	//		}
-	//	}
-
-	//	if (enemy[i].isAttached)
-	//	{
-	//		//選択中の敵だけ、打つ方向をマウスの方向に合わせて位置を変える
-	//		if (i == selectEnemy)
-	//		{
-	//			float attachDistance = r + enemy[i].er;
-	//			enemy[i].offsetX = -aimDirX * attachDistance;
-	//			enemy[i].offsetY = -aimDirY * attachDistance;
-	//		}
-	//		enemy[i].ex =
-	//			static_cast<int>(playerX + enemy[i].offsetX);
-
-	//		enemy[i].ey =
-	//			static_cast<int>(playerY + enemy[i].offsetY);
-	//		/*ChoiceEnemy();*/
-	//	}
-	//}
 
 	for (Enemy* e : enemies)
 	{
@@ -254,49 +201,7 @@ void Player::HitEnemy(std::vector<Enemy*>& enemies)
 }
 
 
-//void Player::PushEnemy()
-//{
-//	for (int i = 0; i < 3; i++)
-//	{
-//		for (int j = i + 1; j < 3; j++)
-//		{
-//			// 中心座標の差
-//			float dx = static_cast<float>(enemy[j].ex - enemy[i].ex);
-//			float dy = static_cast<float>(enemy[j].ey - enemy[i].ey);
-//			//二点間の距離
-//			float distance = sqrtf(dx * dx + dy * dy);
-//
-//			//最小距離 
-//			float minDistance =
-//				static_cast<float>(enemy[i].er + enemy[j].er);
-//
-//			//重なっている場合
-//			if (distance < minDistance)
-//			{
-//				//同じ座標にいる場合
-//				if (distance == 0)
-//				{
-//					dx = 1.0f;
-//					dy = 0.0f;
-//					distance = 1.0f;
-//				}
-//
-//				//重なっている距離
-//				float overlap = minDistance - distance;
-//
-//				//押し戻し
-//				float pushX = dx / distance * overlap / 2.0f;
-//				float pushY = dy / distance * overlap / 2.0f;
-//
-//				enemy[i].ex -= static_cast<int>(ceilf(pushX));
-//				enemy[i].ey -= static_cast<int>(ceilf(pushY));
-//
-//				enemy[j].ex += static_cast<int>(ceilf(pushX));
-//				enemy[j].ey += static_cast<int>(ceilf(pushY));
-//			}
-//		}
-//	}
-//}
+
 void Player::DrawRect(unsigned int color,bool isFill)
 {
 	DrawCircle(static_cast<int>(posX + size/2), static_cast<int>(posY + size/2), static_cast<int>(r), color, isFill);
@@ -306,7 +211,6 @@ void Player::ChoiceEnemy()
 {
 	handCount = static_cast<int>(playerhand.size());
 	// マウスの状態を取得
-	/*currentMouse = GetMouseInput();*/
 	if ((currentMouse & MOUSE_INPUT_RIGHT) != 0 && (prevMouse & MOUSE_INPUT_RIGHT) == 0 && handCount > 0)
 	{
 		// 敵を選択するロジック
@@ -314,7 +218,6 @@ void Player::ChoiceEnemy()
 		
 	}
 	DrawFormatString(20, 40, GetColor(255,0,0),"choice: %d", choice+1);
-	/*prevMouse = currentMouse;*/
 
 }
 
@@ -325,8 +228,6 @@ void Player::ShotEnemy()
 	int mouseX, mouseY;
 	GetMousePoint(&mouseX, &mouseY);
 
-	/*float PlayerX = posX + size / 2.0f;
-	float PlayerY = posY + size / 2.0f;*/
 	float dx = static_cast<float>(mouseX) - GetX();
 	float dy = static_cast<float>(mouseY) - GetY();
 	float distance = sqrtf(dx * dx + dy * dy);
@@ -338,7 +239,6 @@ void Player::ShotEnemy()
 		dirX = dx / distance;
 		dirY = dy / distance;
 	}
-	/*currentMouse = GetMouseInput();*/
 	if ((currentMouse & MOUSE_INPUT_LEFT) && !(prevMouse & MOUSE_INPUT_LEFT))
 	{
 		isCharge = true;
@@ -404,12 +304,6 @@ void Player::ShotEnemy()
 		DrawTriangleAA(tipX, tipY, leftX, leftY, rightX, rightY, arrowColor, TRUE);
 
 
-
-
-
-		/*int targetX = enemy[selectEnemy].ex + static_cast<int>(-dirX * prevLength);
-		int targetY = enemy[selectEnemy].ey + static_cast<int>(-dirY * prevLength);
-		DrawLine(enemy[selectEnemy].ex, enemy[selectEnemy].ey, targetX, targetY, GetColor(0, 255, 0));*/
 	}
 
 
@@ -448,30 +342,6 @@ void Player::ShotEnemy()
 	}
 }
 
-	
-
-
-//void Player::MoveShotEnemy()
-//{
-//	for (int i = 0; i < ENEMY_COUNT; i++)
-//	{
-//		if (enemy[i].isShot)
-//		{
-//			enemy[i].ex += static_cast<int>(enemy[i].vx);
-//			enemy[i].ey += static_cast<int>(enemy[i].vy);
-//			enemy[i].vx *= 0.98f; // 減速
-//			enemy[i].vy *= 0.98f; // 減速
-//
-//			float currentSpeed = sqrtf(enemy[i].vx * enemy[i].vx + enemy[i].vy * enemy[i].vy);
-//			if(currentSpeed < 0.5f){
-//				enemy[i].vx = 0.0f;
-//				enemy[i].vy = 0.0f;
-//				enemy[i].isShot = false;
-//			
-//			}
-//		}
-//	}
-//}
 
 float Player::GetX()const
 {

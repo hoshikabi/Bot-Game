@@ -1,6 +1,6 @@
 #pragma once
 #include<vector>
-//ã¨ã‚Šã‚ãˆãšï¼•ç”¨æ„ã—ã¨ã
+//‚Æ‚è‚ ‚¦‚¸‚T—pˆÓ‚µ‚Æ‚­
 enum class Stage
 {
 	STAGE1,
@@ -13,24 +13,24 @@ enum class Stage
 class StageMap
 {
 private:
-	//æç”»ã™ã‚‹ãƒžãƒƒãƒ—
+	//•`‰æ‚·‚éƒ}ƒbƒv
 	std::vector<std::vector<int>>MAP;
 
-	//ã‚ã‚‰ã‹ã˜ã‚ä¿å­˜ã•ã‚ŒãŸãƒžãƒƒãƒ—
+	//‚ ‚ç‚©‚¶‚ß•Û‘¶‚³‚ê‚½ƒ}ƒbƒv
 	std::vector<std::vector<int>>MAP1;
 	std::vector<std::vector<int>>MAP2;
 	int MAP_HIGHT;
-	int OneBlockSize;//èª­ã¿è¾¼ã‚“ã ãƒžãƒƒãƒ—ã®ã‚µã‚¤ã‚ºæ¬¡ç¬¬ã§ä¸€ãƒžã‚¹ã®å¤§ãã•ã‚’å¤‰ãˆã‚‹
+	int OneBlockSize;//“Ç‚Ýž‚ñ‚¾ƒ}ƒbƒv‚ÌƒTƒCƒYŽŸ‘æ‚Åˆêƒ}ƒX‚Ì‘å‚«‚³‚ð•Ï‚¦‚é
 	int  TileSize = 0;
 
-	//ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼
-	//è©¦é‹è»¢ã—ã¦ã‚‹å¤‰æ•°
-	//ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼
+	//
+	//ŽŽ‰^“]‚µ‚Ä‚é•Ï”
+	//
 	
 	int GroundColor = GetColor(206, 230, 193);
 	int WallColor = GetColor(150, 75, 0);
 
-	//ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼
+	//
 	Stage stage = Stage::STAGE1;
 
 public:
@@ -38,9 +38,12 @@ public:
 	void LosdStage();
 	void Draw();
 
-	int Calculation();//ä¸€ãƒžã‚¹ã®å¤§ãã•ã‚’è¨ˆç®—
+	int Calculation();//ˆêƒ}ƒX‚Ì‘å‚«‚³‚ðŒvŽZ
 
-	std::vector<std::vector<int>> GetMAP() { return MAP; }
+	const std::vector<std::vector<int>>& GetMAP() const
+	{
+		return MAP;
+	}
 	int GetTileSize() { return TileSize; }
 	static StageMap& GetInstance();
 };
