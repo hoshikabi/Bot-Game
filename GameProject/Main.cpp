@@ -1,6 +1,8 @@
 #include"DxLib.h"
 #include"Player.h"
 #include"Enemy.h"
+#include"StageMap.h"
+#include"Config.h"
 
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
@@ -19,6 +21,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	std::vector<Enemy*> enenmies = {enemy1, enemy2, enemy3};
 
 
+	StageMap::GetInstance().Init();
+	StageMap::GetInstance().LosdStage();
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
 		ClearDrawScreen();
@@ -32,6 +36,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 			}
 		}
 		for (Enemy* e : enenmies)e->Draw();
+
+		StageMap::GetInstance().Draw();
 
 		ScreenFlip();
 	}
