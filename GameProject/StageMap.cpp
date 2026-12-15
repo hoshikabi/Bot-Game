@@ -68,7 +68,7 @@ void StageMap::LosdStage()
 	}
 	}
 	MAP_HIGHT = MAP.size();
-	TileSize = Config::Height / MAP_HIGHT;//一マスの大きさを計算(まだ画像を取り込んでないから)
+	TileSize = Config::Height / MAP_HIGHT;//一マスの大きさを計算(グリッド方式の際に使用)
 	OneBlockSize = TileSize;
 }
 
@@ -110,5 +110,6 @@ void StageMap::Draw()
 //これをDrawRotaGraph3の拡大率に用いるとサイズに合わせて描画できる
 int StageMap::Calculation()
 {
-	return (Config::Height / MAP_HIGHT) / Config::DefaultSize;//一マスの大きさを計算
+	//そのマップの一マスの大きさ÷Defaultの大きさで倍率をDrawRotaGraph3の倍率を出す
+	return TileSize / Config::DefaultSize;//一マスの大きさを計算
 }
