@@ -7,7 +7,7 @@
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
-	ChangeWindowMode(TRUE);
+	ChangeWindowMode(FALSE);
 
 	if (DxLib_Init() == -1)	return -1;
 
@@ -20,12 +20,16 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	Enemy* enemy3 = new Enemy(1200.0f, 700.0f);
 	std::vector<Enemy*> enenmies = {enemy1, enemy2, enemy3};
 
-
 	StageMap::GetInstance().Init();
+
 	StageMap::GetInstance().LosdStage();
+
+
+	
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
 		ClearDrawScreen();
+		StageMap::GetInstance().Draw();
 		player->Update(enenmies);
 		for (Enemy* e : enenmies)e->Update(*player);
 		for (size_t i = 0; i < enenmies.size(); ++i)
@@ -37,7 +41,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		}
 		for (Enemy* e : enenmies)e->Draw();
 
-		StageMap::GetInstance().Draw();
+		
 
 		ScreenFlip();
 	}

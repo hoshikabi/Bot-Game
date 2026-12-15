@@ -1,8 +1,8 @@
 #pragma once
 namespace Config
 {
-	static constexpr int Width = 1920;//PC逕ｻ髱｢縺ｮ讓ｪ縺ｮ逕ｻ髱｢繧ｵ繧､繧ｺ
-	static constexpr int Height = 1080;//PC逕ｻ髱｢縺ｮ邵ｦ縺ｮ逕ｻ髱｢繧ｵ繧､繧ｺ
+	static constexpr int Width = 1920;//PC画面の横の画面サイズ
+	static constexpr int Height = 1080;//PC画面の縦の画面サイズ
 
-	static constexpr int DefaultSize = 60;//遲牙阪�ｮ荳繝槭せ縺ｮ螟ｧ縺阪＆
+	static constexpr int DefaultSize = 64;//等倍の一マスの大きさ
 };
