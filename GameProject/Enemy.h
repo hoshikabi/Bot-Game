@@ -9,7 +9,7 @@ public:
     //コンストラクタ
     Enemy(float x, float y);
     //Enemyの更新
-    void Update(const Player& player);
+    void Update(const Player& player, int freeEnemyCount);
     //座標取得
     float x;
     float y;
@@ -65,13 +65,13 @@ private:
     //当たった瞬間
     void CheckHitPlayer(const Player& player);
     //Enemyが逃げる処理を作る
-    void EnemyEscape(const Player& player);
+    void EnemyEscape(const Player& player, int freeEnemyCount);
     //Enemyが歩く処理を作る
-    void EnemyWalk(const Player& player);
+    void EnemyWalk(const Player& player, int freeEnemyCount);
     //EnemyがPlayerにくっつく処理を作る
     void CatchPlayer(const Player& player);
     //Enemyが動く関数
-    void enemyMove();
+    void enemyMove(int freeEnemyCount);
 	//Enemyをくっつける関数
     void CatchEnemy();
 

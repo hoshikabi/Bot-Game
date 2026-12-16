@@ -5,9 +5,9 @@
 #include <cstdlib>
 
 using namespace std;
-//Enemyの初期化
+//Enemyの初期化(Enemyの速度とか変えれます）
 Enemy::Enemy(float startX, float startY)
-    : x(startX), y(startY),speed(2.0f), Runaway(200.0f),moveX(0.0f), moveY(0.0f), flySpeed(10.0f),
+    : x(startX), y(startY),speed(1.0f), Runaway(200.0f),moveX(0.0f), moveY(0.0f), flySpeed(10.0f),
     imageHandle(LoadGraph("Img/Enemy.png"))
 {
 }
@@ -180,7 +180,7 @@ void Enemy::CheckHitPlayer(const Player& player)
     }
 }
 
-void Enemy::EnemyEscape(const Player& player)
+void Enemy::EnemyEscape(const Player& player, int freeEnemyCount)
 {
     //Playerとの距離
     float dx = x - player.GetX();
@@ -197,11 +197,11 @@ void Enemy::EnemyEscape(const Player& player)
         moveX = dx / distance;
         moveY = dy / distance;
     }
-    Enemy::enemyMove();
+    Enemy::enemyMove(freeEnemyCount);
     
 }
 
-void Enemy::EnemyWalk(const Player& player)
+void Enemy::EnemyWalk(const Player& player, int freeEnemyCount)
 {
     {
         // 方向を保つ時間が切れたら、新しい方向を選ぶ
@@ -221,7 +221,7 @@ void Enemy::EnemyWalk(const Player& player)
         //状態を歩くに変更する
         state = EnemyState::Walk;
     }
-	Enemy::enemyMove();
+	Enemy::enemyMove(freeEnemyCount);
 }
 
 void Enemy::CatchPlayer(const Player& player)
@@ -232,23 +232,32 @@ void Enemy::CatchPlayer(const Player& player)
     
 }
 
-void Enemy::enemyMove()
+void Enemy::enemyMove(int freeEnemyCount)
 {
-    //移動前のX座標とY座標を取得する
     prevX = x;
     prevY = y;
-	//飛んでいるときは、flySpeedを掛けて移動する
-	if (state == EnemyState::Fly)
-	{
-		x += moveX * flySpeed;
-		y += moveY * flySpeed;
-	}
-    else
+
+    if (state == EnemyState::Fly)
     {
-		//speedを掛けて逃げるまたは歩く処理をする。EnemyCountが増えると、移動速度を遅くする
-        x += moveX * speed / ( 1 + EnemyCount * 0.5f);
-        y += moveY * speed / ( 1 + EnemyCount * 0.5f);
+        x += moveX * flySpeed;
+        y += moveY * flySpeed;
+        return;
     }
+
+    // 自由に動ける敵が減るほど速度を上げる
+    //↓初期のEnemyの数に合わせる
+    constexpr int INITIAL_FREE_ENEMY_COUNT = 10;
+    //↓一体減るごとにこの数字分スピードが加算される
+    constexpr float SPEED_UP_PER_MISSING_ENEMY = 0.8f;
+
+    int missingCount = INITIAL_FREE_ENEMY_COUNT - freeEnemyCount;
+    if (missingCount < 0) missingCount = 0;
+
+    float speedMultiplier =
+        1.0f + missingCount * SPEED_UP_PER_MISSING_ENEMY;
+
+    x += moveX * speed * speedMultiplier;
+    y += moveY * speed * speedMultiplier;
 }
 
 void Enemy::CatchEnemy()
@@ -258,13 +267,13 @@ void Enemy::CatchEnemy()
 }
 
 //フレーム更新
-void Enemy::Update(const Player& player)
+void Enemy::Update(const Player& player, int freeEnemyCount)
 {
 	//スイッチ文で状態ごとに処理を分ける
     switch (state)
     {
 	case EnemyState::Walk: //歩く状態の処理
-		Enemy::EnemyWalk(player);
+		Enemy::EnemyWalk(player, freeEnemyCount);
         if (Enemy::IsInEscapeRange(player) == true && state == EnemyState::Walk)
         {
             state = EnemyState::Escape;
@@ -273,7 +282,7 @@ void Enemy::Update(const Player& player)
         break;
 
 	case EnemyState::Escape: //逃げる状態の処理
-		Enemy::EnemyEscape(player);
+		Enemy::EnemyEscape(player, freeEnemyCount);
         if (Enemy::IsInEscapeRange(player) != true && state == EnemyState::Escape)
         {
 			state = EnemyState::Walk;
@@ -286,7 +295,7 @@ void Enemy::Update(const Player& player)
         break;
 
 	case EnemyState::Fly://飛ぶ状態の処理
-        enemyMove();
+        enemyMove(freeEnemyCount);
 		//飛んでいる間は徐々に速度を落とす
 		flySpeed -= 0.05f;
 		if (flySpeed <= 0.0f)//速度が0になったら歩く状態に戻す

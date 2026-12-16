@@ -3,6 +3,8 @@
 #include"Enemy.h"
 #include"StageMap.h"
 #include"Config.h"
+#include <cstdlib>
+#include <ctime>
 
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
@@ -15,23 +17,43 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
 	SetDrawScreen(DX_SCREEN_BACK);
 	Player* player = new Player;
-	Enemy* enemy1 = new Enemy(1100.0f, 540.0f);
-	Enemy* enemy2 = new Enemy(800.0f, 400.0f);
-	Enemy* enemy3 = new Enemy(1200.0f, 700.0f);
-	std::vector<Enemy*> enenmies = {enemy1, enemy2, enemy3};
+
+// DxLib_Init() の後に一度だけ実行
+	std::srand(static_cast<unsigned int>(std::time(nullptr)));
+
+	std::vector<Enemy*> enenmies;
+	//Enemyの数をいじれる
+	for (int i = 0; i < 10; i++)
+	{
+		int x = 100 + std::rand() % 1720;
+		int y = 100 + std::rand() % 880;
+
+		enenmies.push_back(new Enemy(x, y));
+	}
 
 	StageMap::GetInstance().Init();
 
 	StageMap::GetInstance().LosdStage();
 
-
-	
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
 		ClearDrawScreen();
 		StageMap::GetInstance().Draw();
 		player->Update(enenmies);
-		for (Enemy* e : enenmies)e->Update(*player);
+
+		int freeEnemyCount = 0;
+		for (Enemy* e : enenmies)
+		{
+			if (e->IsFree())
+			{
+				freeEnemyCount++;
+			}
+		}
+
+		for (Enemy* e : enenmies)
+		{
+			e->Update(*player, freeEnemyCount);
+		}
 		for (size_t i = 0; i < enenmies.size(); ++i)
 		{
 			for (size_t j = 0; j < enenmies.size(); ++j)
