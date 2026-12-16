@@ -1,5 +1,6 @@
 #include "Enemy.h"
 #include"Dxlib.h"
+#include"StageMap.h"
 //#include"Player.h"
 #include <cmath>
 #include <cstdlib>
@@ -348,4 +349,12 @@ void Enemy::Shoot(float dirX, float dirY, float power) {
 
     // 状態を飛んでいるに変更する
     state = EnemyState::Fly;
+}
+
+void Enemy::WallHitdirection()
+{
+    StageMap& stagemap = stagemap.GetInstance();
+    const auto& map = stagemap.GetMAP();
+    int TileSize = stagemap.GetTileSize();
+
 }

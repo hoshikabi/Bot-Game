@@ -34,6 +34,8 @@ public:
     void SetOffset(float offX, float offY);
     float GetRadius()const;
     void Shoot(float dirX, float dirY, float power);
+    //壁の当たり判定
+    void WallHitdirection();
 private:
     EnemyState state = EnemyState::Walk;
     //円の半径
