@@ -1,6 +1,7 @@
 #include "Enemy.h"
 #include"Dxlib.h"
 #include"StageMap.h"
+#include"Config.h"
 //#include"Player.h"
 #include <cmath>
 #include <cstdlib>
@@ -104,7 +105,10 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
         x += diffX / distance * overlap;
         y += diffY / distance * overlap;
     }
-
+    if (Enemy::IsFree() == true)
+    {
+        Enemy::WallHitdirection();
+    }
     // 相手がPlayerにくっついている場合は、接触したEnemyも捕まる
     if (other.IsAttached())
     {
@@ -242,6 +246,7 @@ void Enemy::enemyMove(int freeEnemyCount)
     {
         x += moveX * flySpeed;
         y += moveY * flySpeed;
+        Enemy::WallHitdirection();
         return;
     }
 
@@ -259,6 +264,7 @@ void Enemy::enemyMove(int freeEnemyCount)
 
     x += moveX * speed * speedMultiplier;
     y += moveY * speed * speedMultiplier;
+    Enemy::WallHitdirection();
 }
 
 void Enemy::CatchEnemy()
@@ -351,10 +357,99 @@ void Enemy::Shoot(float dirX, float dirY, float power) {
     state = EnemyState::Fly;
 }
 
-void Enemy::WallHitdirection()
+bool Enemy::IsWall(int x, int y, int radius)
 {
-    StageMap& stagemap = stagemap.GetInstance();
+    StageMap& stagemap = StageMap::GetInstance();
     const auto& map = stagemap.GetMAP();
     int TileSize = stagemap.GetTileSize();
 
+    int MapWidth = static_cast<int>(map[0].size());
+    int mapOffsetX = (Config::Width - MapWidth * TileSize) / 2;
+
+    int left = static_cast<int>(x - radius);
+    int right = static_cast<int>(x + radius - 1);
+    int top = static_cast<int>(y - radius);
+    int bottom = static_cast<int>(y + radius - 1);
+
+    int GridX[2] =
+    {
+        (right - mapOffsetX) / TileSize,
+        (left - mapOffsetX) / TileSize
+    };
+
+    int GridY[2] =
+    {
+        top / TileSize,
+        bottom / TileSize
+    };
+
+    for (int gy : GridY)
+    {
+        for (int gx : GridX)
+        {
+            // マップの外なら移動できない
+            if (gy < 0 || gy >= map.size() ||
+                gx < 0 || gx >= map[gy].size())
+            {
+                return true;
+            }
+
+            // 2は壁なので移動できない
+            if (map[gy][gx] == 2)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void Enemy::WallHitdirection()
+{
+    StageMap& stagemap = StageMap::GetInstance();
+    const auto& map = stagemap.GetMAP();
+    int TileSize = stagemap.GetTileSize();
+
+    int MapWidth = static_cast<int>(map[0].size());
+    int mapOffsetX = (Config::Width - MapWidth * TileSize) / 2;
+
+    int left = static_cast<int>(x - radius);
+    int right = static_cast<int>(x + radius -1);
+    int top = static_cast<int>(y - radius);
+    int bottom = static_cast<int>(y + radius -1);
+
+    int GridX[2] =
+    {
+        (right - mapOffsetX) / TileSize,
+        (left - mapOffsetX) / TileSize
+    };
+
+    int GridY[2] = 
+    {
+        top / TileSize,
+        bottom / TileSize
+    };
+
+    for (int gy : GridY)
+    {
+        for (int gx : GridX)
+        {
+            // マップの外なら移動できない
+            if (gy < 0 || gy >= map.size() ||
+                gx < 0 || gx >= map[gy].size())
+            {
+                x = prevX;
+                y = prevY;
+                return;
+            }
+
+            // 2は壁なので移動できない
+            if (map[gy][gx] == 2)
+            {
+                x = prevX;
+                y = prevY;
+                return;
+            }
+        }
+    }
 }

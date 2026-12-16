@@ -21,19 +21,26 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 // DxLib_Init() の後に一度だけ実行
 	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
+	
+
+	StageMap::GetInstance().Init();
+
+	StageMap::GetInstance().LosdStage();
+
 	std::vector<Enemy*> enenmies;
 	//Enemyの数をいじれる
 	for (int i = 0; i < 10; i++)
 	{
 		int x = 100 + std::rand() % 1720;
 		int y = 100 + std::rand() % 880;
-
+		
+		while (Enemy::IsWall(x, y, 32) == true)
+		{
+			x = 100 + std::rand() % 1720;
+			y = 100 + std::rand() % 880;
+		}
 		enenmies.push_back(new Enemy(x, y));
 	}
-
-	StageMap::GetInstance().Init();
-
-	StageMap::GetInstance().LosdStage();
 
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
