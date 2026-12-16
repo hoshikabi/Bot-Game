@@ -23,6 +23,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
 	
 
+	//マップの読み込み
+	//Enemyの出現で壁かどうかを調べるので、Enemyを作るより前に読み込んでおく
 	StageMap::GetInstance().Init();
 
 	StageMap::GetInstance().LosdStage();
@@ -31,9 +33,12 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	//Enemyの数をいじれる
 	for (int i = 0; i < 10; i++)
 	{
+		//出現する場所をランダムに決める
 		int x = 100 + std::rand() % 1720;
 		int y = 100 + std::rand() % 880;
-		
+
+		//壁の中（またはマップの外）だったら、壁じゃない場所が出るまで選び直す
+		//32 はEnemyの半径
 		while (Enemy::IsWall(x, y, 32) == true)
 		{
 			x = 100 + std::rand() % 1720;

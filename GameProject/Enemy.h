@@ -34,7 +34,8 @@ public:
     void SetOffset(float offX, float offY);
     float GetRadius()const;
     void Shoot(float dirX, float dirY, float power);
-    //壁化の判定
+    //(x, y) に半径 radius のEnemyを置いたとき、壁かマップの外にかかるか（かかるなら true）
+    //static なので Enemy を作る前でも Enemy::IsWall(x, y, 半径) で呼べる（出現の場所選びに使う）
     static bool IsWall(int x, int y, int radius);
 private:
     EnemyState state = EnemyState::Walk;
@@ -76,6 +77,6 @@ private:
     void enemyMove(int freeEnemyCount);
 	//Enemyをくっつける関数
     void CatchEnemy();
-    //壁の当たり判定
+    //壁の当たり判定：動いた後に壁かマップの外にかかっていたら、prevX, prevY に戻す
     void WallHitdirection();
 };

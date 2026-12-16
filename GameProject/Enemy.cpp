@@ -105,6 +105,8 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
         x += diffX / distance * overlap;
         y += diffY / distance * overlap;
     }
+    //押し戻しで壁に入ったら戻す
+    //歩く・逃げるEnemyだけ（EnemyCatch は enemyMove() を通らず prevX, prevY が古いので、呼ぶと昔の場所にワープしてしまう）
     if (Enemy::IsFree() == true)
     {
         Enemy::WallHitdirection();
@@ -246,6 +248,7 @@ void Enemy::enemyMove(int freeEnemyCount)
     {
         x += moveX * flySpeed;
         y += moveY * flySpeed;
+        //動いた後に、壁に入っていたら戻す
         Enemy::WallHitdirection();
         return;
     }
@@ -264,6 +267,7 @@ void Enemy::enemyMove(int freeEnemyCount)
 
     x += moveX * speed * speedMultiplier;
     y += moveY * speed * speedMultiplier;
+    //動いた後に、壁に入っていたら戻す
     Enemy::WallHitdirection();
 }
 
@@ -357,37 +361,48 @@ void Enemy::Shoot(float dirX, float dirY, float power) {
     state = EnemyState::Fly;
 }
 
+//指定した場所(x, y)にEnemyを置いたとき、壁かマップの外にかかるかを調べる
+//static なので、Enemyを作る前（出現の場所を決めるとき）でも Enemy::IsWall(x, y, 半径) で呼べる
+//壁かマップの外にかかっていたら true、かかっていなければ false を返す
 bool Enemy::IsWall(int x, int y, int radius)
 {
+    //マップの情報と、1マスの大きさを取得する
     StageMap& stagemap = StageMap::GetInstance();
     const auto& map = stagemap.GetMAP();
     int TileSize = stagemap.GetTileSize();
 
+    //マップは画面の真ん中に寄せて描かれているので、左側の空白の大きさを計算する
     int MapWidth = static_cast<int>(map[0].size());
     int mapOffsetX = (Config::Width - MapWidth * TileSize) / 2;
 
+    //x, y は中心なので、半径を使って四隅（左・右・上・下の端）を出す
+    //右と下は -1 して、ちょうどマスの境目のときに隣のマスを調べないようにする
     int left = static_cast<int>(x - radius);
     int right = static_cast<int>(x + radius - 1);
     int top = static_cast<int>(y - radius);
     int bottom = static_cast<int>(y + radius - 1);
 
+    //四隅が何列目かを出す（左の空白を引いてから、1マスの大きさで割る）
     int GridX[2] =
     {
         (right - mapOffsetX) / TileSize,
         (left - mapOffsetX) / TileSize
     };
 
+    //四隅が何行目かを出す（1マスの大きさで割る）
     int GridY[2] =
     {
         top / TileSize,
         bottom / TileSize
     };
 
+    //列2つ × 行2つ ＝ 四隅のマスを全部調べる
     for (int gy : GridY)
     {
         for (int gx : GridX)
         {
             // マップの外なら移動できない
+            //（先に調べないと、map[gy][gx] でない場所を見てしまい落ちる）
             if (gy < 0 || gy >= map.size() ||
                 gx < 0 || gx >= map[gy].size())
             {
@@ -401,23 +416,31 @@ bool Enemy::IsWall(int x, int y, int radius)
             }
         }
     }
+    //四隅のどこも壁ではなかった
     return false;
 }
 
+//動いた後（または押された後）に呼ぶ
+//今の位置で四隅のどこかが壁かマップの外にかかっていたら、動く前の位置（prevX, prevY）に戻す
+//prevX, prevY は enemyMove() で動く前に保存しているので、自分で動くEnemyのときだけ呼ぶ
 void Enemy::WallHitdirection()
 {
+    //マップの情報と、1マスの大きさを取得する
     StageMap& stagemap = StageMap::GetInstance();
     const auto& map = stagemap.GetMAP();
     int TileSize = stagemap.GetTileSize();
 
+    //マップは画面の真ん中に寄せて描かれているので、左側の空白の大きさを計算する
     int MapWidth = static_cast<int>(map[0].size());
     int mapOffsetX = (Config::Width - MapWidth * TileSize) / 2;
 
+    //x, y は中心なので、半径を使って四隅（左・右・上・下の端）を出す
     int left = static_cast<int>(x - radius);
     int right = static_cast<int>(x + radius -1);
     int top = static_cast<int>(y - radius);
     int bottom = static_cast<int>(y + radius -1);
 
+    //四隅が何列目か・何行目かを出す
     int GridX[2] =
     {
         (right - mapOffsetX) / TileSize,
@@ -434,7 +457,8 @@ void Enemy::WallHitdirection()
     {
         for (int gx : GridX)
         {
-            // マップの外なら移動できない
+            // マップの外なら移動できない → 動く前の位置に戻して終わる
+            //（return しないと、下の map[gy][gx] でない場所を見てしまい落ちる）
             if (gy < 0 || gy >= map.size() ||
                 gx < 0 || gx >= map[gy].size())
             {
@@ -443,7 +467,7 @@ void Enemy::WallHitdirection()
                 return;
             }
 
-            // 2は壁なので移動できない
+            // 2は壁なので移動できない → 動く前の位置に戻して終わる
             if (map[gy][gx] == 2)
             {
                 x = prevX;
