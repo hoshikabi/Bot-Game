@@ -1,5 +1,6 @@
 #pragma once
 #include<vector>
+#include"DxLib.h"
 //‚Æ‚è‚ ‚¦‚¸‚T—pˆÓ‚µ‚Æ‚­
 enum class Stage
 {
