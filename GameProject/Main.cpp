@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <ctime>
 #include "TitleScene.h"
+#include"GameManager.h"
 
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
@@ -15,30 +16,23 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 
 	if (DxLib_Init() == -1)	return -1;
 
-	SetGraphMode(1920, 1080, 32);
+	SetGraphMode(Config::Width,Config::Height , 32);
 
 	SetDrawScreen(DX_SCREEN_BACK);
-
-	GameScene gameScene;
-
-	TitleScene title(1920,1080);
-	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
+	SetMouseDispFlag(TRUE);
 	{
-		ClearDrawScreen();
-		
-		gameScene.Update();
-		gameScene.Draw();
-		// ループ内
-		TitleAction result = title.Update();
-		title.Draw();
-		if (result == TitleAction::Start) {
-			// ゲーム本編へ
+		GameManager manager(Config::Width, Config::Height);
+		while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
+		{
+
+			
+			if (!manager.Update()) {
+				break;
+			}
+			ClearDrawScreen();
+			manager.Draw();
+			ScreenFlip();
 		}
-		else if (result == TitleAction::Exit) {
-			// ループを抜けて終了
-			break;
-		}
-		ScreenFlip();
 	}
 
 	DxLib_End();

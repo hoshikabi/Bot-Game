@@ -2,7 +2,6 @@
 #include"Dxlib.h"
 #include"StageMap.h"
 #include"Config.h"
-//#include"Player.h"
 #include <cmath>
 #include <cstdlib>
 
