@@ -5,29 +5,33 @@ enum class TitleAction {
 	Exit
 };
 
-struct MenuRect {
-	int left = 0;
-	int top = 0;
-	int right = 0;
-	int bottom = 0;
-};
 
 class TitleScene
 {
 public:
-	void Load();
-	void Unload();
+	TitleScene(int screenW, int screenH);
+	~TitleScene();
 	TitleAction Update();
 	void Draw()const;
 
 private:
-	MenuRect GetItemRect(int index, int screenW, int screenH)const;
+	struct Button {
+		int x, y, w, h;
+		const char* label;
+	};
 
-	int hovered = -1;
-	int titleFont = -1;
-	int menuFont = -1;
-	bool prevLeftClick = false;
+	static bool IsHover(const Button& btn, int mx, int my);
+	static void DrawCenterString(int centerX, int y, const char* text, unsigned int color, int fontHandle);
 
+	int centerX;
+	int titleY;
+	int titleFont;
+	int btnFont;
+	int mouseX;
+	int mouseY;
+	int prevMouse;
+	Button startBtn;
+	Button exitBtn;
 
 
 
