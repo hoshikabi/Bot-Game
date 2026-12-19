@@ -148,6 +148,7 @@
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="StageMap.cpp" />
+       <ClCompile Include="SoundManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Config.h" />
@@ -157,6 +158,7 @@
     <ClInclude Include="EnemyState.h" />
     <ClInclude Include="StageMap.h" />
     <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="SoundManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
