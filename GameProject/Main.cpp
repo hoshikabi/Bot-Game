@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <ctime>
 #include "TitleScene.h"
+#include"SoundManager.h"
 #include"GameManager.h"
 
 
@@ -22,6 +23,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	SetMouseDispFlag(TRUE);
 	{
 		GameManager manager(Config::Width, Config::Height);
+		SoundManager::GetInstance().Init();
 		while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 		{
 
@@ -35,6 +37,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		}
 	}
 
+		SoundManager::GetInstance().Finalize();
 	DxLib_End();
 	return 0;
 

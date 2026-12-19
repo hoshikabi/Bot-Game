@@ -1,4 +1,5 @@
 #include "GameManager.h"
+#include"SoundManager.h"
 
 GameManager::GameManager(int screenW, int screenH) : screenW(screenW),screenH(screenH), currentScene(Scene::Title) {
 	ChangeScene(Scene::Title);
@@ -53,6 +54,7 @@ void GameManager::ChangeScene(Scene next) {
 		break;
 	case Scene::Game:
 		gameScene = std::make_unique<GameScene>();
+		SoundManager::GetInstance().PlayBgm(BgmId::Game);
 		break;
 	}
 }
