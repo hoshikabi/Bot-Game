@@ -6,42 +6,42 @@
 #include <cstdlib>
 
 using namespace std;
-//Enemyã®åˆæœŸåŒ–(Enemyã®é€Ÿåº¦ã¨ã‹å¤‰ãˆã‚Œã¾ã™ï¼‰
+//Enemy‚Ì‰Šú‰»(Enemy‚Ì‘¬“x‚Æ‚©•Ï‚¦‚ê‚Ü‚·j
 Enemy::Enemy(float startX, float startY)
     : x(startX), y(startY),speed(1.0f), Runaway(200.0f),moveX(0.0f), moveY(0.0f), flySpeed(10.0f),
     imageHandle(LoadGraph("Img/Enemy.png"))
 {
 }
-//æ•µã®æç”»
+//“G‚Ì•`‰æ
 void Enemy::Draw() const
 {
-    //é€ƒã’ã‚‹ç¯„å›²ã‚’å¯è¦–åŒ–ã™ã‚‹ï¼ˆãã£ã¤ã„ã¦ã„ã‚‹é–“ã¯é€ƒã’ãªã„ã®ã§æã‹ãªã„ï¼‰
+    //“¦‚°‚é”ÍˆÍ‚ğ‰Â‹‰»‚·‚éi‚­‚Á‚Â‚¢‚Ä‚¢‚éŠÔ‚Í“¦‚°‚È‚¢‚Ì‚Å•`‚©‚È‚¢j
     if (state != EnemyState::PlayerCatch)
     {
-        //x, y ã¯ CPU ã®ä¸­å¿ƒãªã®ã§ã€ãã®ã¾ã¾å††ã®ä¸­å¿ƒã«ã™ã‚‹
-        //åŠå¾„ã¯ã€é€ƒã’ã‚‹åˆ¤å®šã«ä½¿ã£ã¦ã„ã‚‹ Runaway ã¨åŒã˜ã«ã™ã‚‹
-        //æœ€å¾Œã® FALSE ã§ã€ä¸­ã‚’å¡—ã‚Šã¤ã¶ã•ãªã„è¼ªã£ã‹ã«ãªã‚‹
+        //x, y ‚Í CPU ‚Ì’†S‚È‚Ì‚ÅA‚»‚Ì‚Ü‚Ü‰~‚Ì’†S‚É‚·‚é
+        //”¼Œa‚ÍA“¦‚°‚é”»’è‚Ég‚Á‚Ä‚¢‚é Runaway ‚Æ“¯‚¶‚É‚·‚é
+        //ÅŒã‚Ì FALSE ‚ÅA’†‚ğ“h‚è‚Â‚Ô‚³‚È‚¢—Ö‚Á‚©‚É‚È‚é
         DrawCircle(static_cast<int>(x), static_cast<int>(y), static_cast<int>(Runaway), GetColor(255, 0, 0), FALSE);
     }
 
     DrawRotaGraph(static_cast<int>(x), static_cast<int>(y), 0.167 ,0,imageHandle, TRUE);
 }
 
-//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«æ‰“ãŸã‚ŒãŸã¨ã
+//ƒvƒŒƒCƒ„[‚É‘Å‚½‚ê‚½‚Æ‚«
 void Enemy::Shoot(float dirX, float dirY)
 {
-    //æ•ã¾ã£ã¦ã„ã‚‹Enemyã ã‘æ‰“ã¦ã‚‹
+    //•ß‚Ü‚Á‚Ä‚¢‚éEnemy‚¾‚¯‘Å‚Ä‚é
     if (state != EnemyState::PlayerCatch)
     {
         return;
     }
 
-    //é£›ã¶æ–¹å‘ã‚’è¦šãˆã¦ãŠãï¼ˆFly ã®é–“ã¯ã“ã®æ–¹å‘ã«é€²ã‚€ï¼‰
+    //”ò‚Ô•ûŒü‚ğŠo‚¦‚Ä‚¨‚­iFly ‚ÌŠÔ‚Í‚±‚Ì•ûŒü‚Éi‚Şj
     moveX = dirX;
     moveY = dirY;
-	//é£›ã¶é€Ÿåº¦ã‚’åˆæœŸåŒ–ã™ã‚‹
+	//”ò‚Ô‘¬“x‚ğ‰Šú‰»‚·‚é
     flySpeed = 10.0f;
-    //çŠ¶æ…‹ã‚’é£›ã‚“ã§ã„ã‚‹ã«å¤‰æ›´ã™ã‚‹
+    //ó‘Ô‚ğ”ò‚ñ‚Å‚¢‚é‚É•ÏX‚·‚é
     state = EnemyState::Fly;
 }
 
@@ -52,14 +52,14 @@ bool Enemy::IsFree() const
 
 bool Enemy::IsInEscapeRange(const Player& player) const
 {
-    //Playerã¨ã®è·é›¢
+    //Player‚Æ‚Ì‹——£
     float dx = x - player.GetX();
     float dy = y - player.GetY();
 
-    //Playerã¨Enemyã®è·é›¢ã‚’äºŒä¹—ã™ã‚‹
+    //Player‚ÆEnemy‚Ì‹——£‚ğ“ñæ‚·‚é
     float distances = dx * dx + dy * dy;
 
-    //PlayerãŒé€ƒã’ã‚‹ç¯„å›²ï¼ˆRunawayï¼‰ã«å…¥ã£ã¦ã„ãŸã‚‰
+    //Player‚ª“¦‚°‚é”ÍˆÍiRunawayj‚É“ü‚Á‚Ä‚¢‚½‚ç
     return distances <= Runaway * Runaway;
 }
 
@@ -70,21 +70,21 @@ bool Enemy::IsShot() const
 
 void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 {
-    // Playerã«ãã£ã¤ã„ã¦ã„ã‚‹ã¾ãŸã¯ã¨ã‚“ã§ã„ã‚‹ã¨ãEnemyã¯ã€ãã®å ´ã‹ã‚‰å‹•ã‹ã•ãªã„
+    // Player‚É‚­‚Á‚Â‚¢‚Ä‚¢‚é‚Ü‚½‚Í‚Æ‚ñ‚Å‚¢‚é‚Æ‚«Enemy‚ÍA‚»‚Ìê‚©‚ç“®‚©‚³‚È‚¢
     if (IsAttached() || IsShot())
     {
         return;
     }
 
-    // 2ä½“ã®Enemyã®ä¸­å¿ƒé–“ã®è·é›¢ã‚’èª¿ã¹ã‚‹
+    // 2‘Ì‚ÌEnemy‚Ì’†SŠÔ‚Ì‹——£‚ğ’²‚×‚é
     const float diffX = x - other.x;
     const float diffY = y - other.y;
     const float distanceSquared = diffX * diffX + diffY * diffY;
 
-    // EnemyåŒå£«ãŒè§¦ã‚Œã‚‹è·é›¢ã€‚å„Enemyã®åŠå¾„ã‚’è¶³ã™
+    // Enemy“¯m‚ªG‚ê‚é‹——£BŠeEnemy‚Ì”¼Œa‚ğ‘«‚·
     const float touchDistance = radius + other.radius;
 
-    // é‡ãªã£ã¦ã„ãªã‘ã‚Œã°ã€ä½•ã‚‚ã—ãªã„
+    // d‚È‚Á‚Ä‚¢‚È‚¯‚ê‚ÎA‰½‚à‚µ‚È‚¢
     if (distanceSquared > touchDistance * touchDistance)
     {
         return;
@@ -94,23 +94,23 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 
     if (distance == 0.0f)
     {
-        // ä¸­å¿ƒãŒå®Œå…¨ã«åŒã˜ä½ç½®ã®å ´åˆã¯ã€æ¨ªã«æŠ¼ã—å‡ºã™
+        // ’†S‚ªŠ®‘S‚É“¯‚¶ˆÊ’u‚Ìê‡‚ÍA‰¡‚É‰Ÿ‚µo‚·
         x = other.x + touchDistance;
     }
     else
     {
-        // é‡ãªã£ãŸåˆ†ã ã‘ã€ã“ã®Enemyã‚’ç›¸æ‰‹ã‹ã‚‰é ã–ã‘ã‚‹
+        // d‚È‚Á‚½•ª‚¾‚¯A‚±‚ÌEnemy‚ğ‘Šè‚©‚ç‰“‚´‚¯‚é
         const float overlap = touchDistance - distance;
         x += diffX / distance * overlap;
         y += diffY / distance * overlap;
     }
-    //æŠ¼ã—æˆ»ã—ã§å£ã«å…¥ã£ãŸã‚‰æˆ»ã™
-    //æ­©ããƒ»é€ƒã’ã‚‹Enemyã ã‘ï¼ˆEnemyCatch ã¯ enemyMove() ã‚’é€šã‚‰ãš prevX, prevY ãŒå¤ã„ã®ã§ã€å‘¼ã¶ã¨æ˜”ã®å ´æ‰€ã«ãƒ¯ãƒ¼ãƒ—ã—ã¦ã—ã¾ã†ï¼‰
+    //‰Ÿ‚µ–ß‚µ‚Å•Ç‚É“ü‚Á‚½‚ç–ß‚·
+    //•à‚­E“¦‚°‚éEnemy‚¾‚¯iEnemyCatch ‚Í enemyMove() ‚ğ’Ê‚ç‚¸ prevX, prevY ‚ªŒÃ‚¢‚Ì‚ÅAŒÄ‚Ô‚ÆÌ‚ÌêŠ‚Éƒ[ƒv‚µ‚Ä‚µ‚Ü‚¤j
     if (Enemy::IsFree() == true)
     {
         Enemy::WallHitdirection();
     }
-    // ç›¸æ‰‹ãŒPlayerã«ãã£ã¤ã„ã¦ã„ã‚‹å ´åˆã¯ã€æ¥è§¦ã—ãŸEnemyã‚‚æ•ã¾ã‚‹
+    // ‘Šè‚ªPlayer‚É‚­‚Á‚Â‚¢‚Ä‚¢‚éê‡‚ÍAÚG‚µ‚½Enemy‚à•ß‚Ü‚é
     if (other.IsAttached())
     {
         offsetX = x - player.GetX();
@@ -122,8 +122,8 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
         state = EnemyState::PlayerCatch;
         EnemyCount = 0;
     }
-	// ã©ã¡ã‚‰ã‹ãŒé£›ã‚“ã§ã„ã‚‹å ´åˆã¯ã€ã‚‚ã†ä¸€æ–¹ã‚’æ•ã¾ãˆã‚‹
-	if (IsShot() && other.IsFree()) // è‡ªåˆ†ãŒé£›ã‚“ã§ã„ã¦ã€ç›¸æ‰‹ãŒè‡ªç”±ãªçŠ¶æ…‹ãªã‚‰
+	// ‚Ç‚¿‚ç‚©‚ª”ò‚ñ‚Å‚¢‚éê‡‚ÍA‚à‚¤ˆê•û‚ğ•ß‚Ü‚¦‚é
+	if (IsShot() && other.IsFree()) // ©•ª‚ª”ò‚ñ‚Å‚¢‚ÄA‘Šè‚ª©—R‚Èó‘Ô‚È‚ç
 	{
 		leader = &other; 
 		offsetX = x - other.x;
@@ -132,7 +132,7 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 		state = EnemyState::EnemyCatch;
 
 	}
-	if (IsFree() && other.IsShot())// ç›¸æ‰‹ãŒé£›ã‚“ã§ã„ã¦ã€è‡ªåˆ†ãŒè‡ªç”±ãªçŠ¶æ…‹ãªã‚‰
+	if (IsFree() && other.IsShot())// ‘Šè‚ª”ò‚ñ‚Å‚¢‚ÄA©•ª‚ª©—R‚Èó‘Ô‚È‚ç
     {
 		other.leader = this;
 		other.offsetX = other.x - x;
@@ -152,19 +152,19 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 
 void Enemy::CheckHitPlayer(const Player& player)
 {
-    // ä»®ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä¸­å¿ƒã¨åŠå¾„
+    // ‰¼‚ÌƒvƒŒƒCƒ„[‚Ì’†S‚Æ”¼Œa
     const float playerRadius = 32.0f;
 
-    // ç§»å‹•å¾Œã®CPUã¨ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä¸­å¿ƒåº§æ¨™ã®å·®
+    // ˆÚ“®Œã‚ÌCPU‚ÆƒvƒŒƒCƒ„[‚Ì’†SÀ•W‚Ì·
     const float diffX = x - player.GetX();
     const float diffY = y - player.GetY();
-    const float distanceSquared = diffX * diffX + diffY * diffY;//ä¸‰å¹³æ–¹ã®å®šç†ã‹ã‚‰ãã‚Œãã‚Œã®ä¸­å¿ƒã‹ã‚‰ã®è·é›¢ã‚’å‡ºã™
+    const float distanceSquared = diffX * diffX + diffY * diffY;//O•½•û‚Ì’è—‚©‚ç‚»‚ê‚¼‚ê‚Ì’†S‚©‚ç‚Ì‹——£‚ğo‚·
 
     const float touchDistance = radius + playerRadius;
-    //ä¸­å¿ƒã‹ã‚‰ã®è·é›¢ãŒåŠå¾„ã®åˆè¨ˆä»¥ä¸‹ã ã£ãŸã‚‰
+    //’†S‚©‚ç‚Ì‹——£‚ª”¼Œa‚Ì‡ŒvˆÈ‰º‚¾‚Á‚½‚ç
     if (distanceSquared <= touchDistance * touchDistance)
     {
-        // ã“ã“ã¾ã§æ¥ãŸã‚‰ã€2ã¤ã®å††ãŒè§¦ã‚Œã¦ã„ã‚‹ã‹ã€é‡ãªã£ã¦ã„ã‚‹
+        // ‚±‚±‚Ü‚Å—ˆ‚½‚çA2‚Â‚Ì‰~‚ªG‚ê‚Ä‚¢‚é‚©Ad‚È‚Á‚Ä‚¢‚é
         if (distanceSquared == 0)
         {
             x = player.GetX() + touchDistance;
@@ -172,15 +172,15 @@ void Enemy::CheckHitPlayer(const Player& player)
         }
         else
         {
-            //Xã®éããŸåˆ†ã®æŠ¼ã—æˆ»ã—
+            //X‚Ì‰ß‚¬‚½•ª‚Ì‰Ÿ‚µ–ß‚µ
             x += diffX / sqrt(distanceSquared) * (touchDistance - sqrt(distanceSquared));
-            //Yã®éããŸæ–‡ã®æŠ¼ã—æˆ»ã—
+            //Y‚Ì‰ß‚¬‚½•¶‚Ì‰Ÿ‚µ–ß‚µ
             y += diffY / sqrt(distanceSquared) * (touchDistance - sqrt(distanceSquared));
         }
-        //æŠ¼ã—æˆ»ã—ãŸå¾Œã€é¬¼ã®ä¸­å¿ƒã‹ã‚‰è¦‹ãŸCPUã®ä½ç½®ã‚’ä¿å­˜ã™ã‚‹
+        //‰Ÿ‚µ–ß‚µ‚½ŒãA‹S‚Ì’†S‚©‚çŒ©‚½CPU‚ÌˆÊ’u‚ğ•Û‘¶‚·‚é
         offsetX = x - player.GetX();
         offsetY = y - player.GetY();
-        //çŠ¶æ…‹ã‚’PlayerCatchã«å¤‰æ›´ã—ã€ãã£ã¤ã„ãŸã“ã¨ã‚’ç¤ºã™
+        //ó‘Ô‚ğPlayerCatch‚É•ÏX‚µA‚­‚Á‚Â‚¢‚½‚±‚Æ‚ğ¦‚·
         state = EnemyState::PlayerCatch;
         EnemyCount = 0;
     }
@@ -188,20 +188,56 @@ void Enemy::CheckHitPlayer(const Player& player)
 
 void Enemy::EnemyEscape(const Player& player, int freeEnemyCount)
 {
-    //Playerã¨ã®è·é›¢
+    //Player‚Æ‚Ì‹——£
     float dx = x - player.GetX();
     float dy = y - player.GetY();
 
-    //Playerã¨Enemyã®è·é›¢ã‚’äºŒä¹—ã™ã‚‹
+    //Player‚ÆEnemy‚Ì‹——£‚ğ“ñæ‚·‚é
     float distances = dx * dx + dy * dy;
 
-    //PlayerãŒé€ƒã’ã‚‹ç¯„å›²ï¼ˆRunawayï¼‰ã«å…¥ã£ã¦ã„ãŸã‚‰
-    //Playerã‹ã‚‰é›¢ã‚Œã‚‹æ–¹å‘ã¸ç§»å‹•
+    //Player‚ª“¦‚°‚é”ÍˆÍiRunawayj‚É“ü‚Á‚Ä‚¢‚½‚ç
+    //Player‚©‚ç—£‚ê‚é•ûŒü‚ÖˆÚ“®
     if (distances < Runaway * Runaway && distances > 0.001f)
     {
-        float distance = sqrt(distances);
+       /* float distance = sqrt(distances);
         moveX = dx / distance;
-        moveY = dy / distance;
+        moveY = dy / distance;*/
+        float baseangle = std::atan2(dy, dx);
+
+        const float angleOffset[] = {
+            0.0f,
+            0.52f,-0.52f,//+-30“x
+            1.05f,-1.05f,//+-60“x
+            1.57f,-1.57f,//}90“x
+            2.09f,-2.09f//}120“x
+        };
+
+        float CheckDist = radius + 10.0f;
+        bool foundSafeDir = false;
+
+        for (float offset : angleOffset)
+        {
+            float testAngle = baseangle + offset;
+            float testDirX = std::cos(testAngle);
+            float testDirY = std::sin(testAngle);
+
+            int nextX = static_cast<int>(x + testDirX * CheckDist);
+            int nextY = static_cast<int>(y + testDirY * CheckDist);
+            if (!Enemy::IsWall(nextX, nextY, static_cast<int>(radius)))
+            {
+                moveX = testDirX;
+                moveY = testDirY;
+                foundSafeDir = true;
+                break;
+            }
+        }
+        if (!foundSafeDir)
+        {
+            float distance = std::sqrt(distances);
+            moveX = dx / distance;
+            moveY = dy / distance;
+        }
+
     }
     Enemy::enemyMove(freeEnemyCount);
     
@@ -210,7 +246,7 @@ void Enemy::EnemyEscape(const Player& player, int freeEnemyCount)
 void Enemy::EnemyWalk(const Player& player, int freeEnemyCount)
 {
     {
-        // æ–¹å‘ã‚’ä¿ã¤æ™‚é–“ãŒåˆ‡ã‚ŒãŸã‚‰ã€æ–°ã—ã„æ–¹å‘ã‚’é¸ã¶
+        // •ûŒü‚ğ•Û‚ÂŠÔ‚ªØ‚ê‚½‚çAV‚µ‚¢•ûŒü‚ğ‘I‚Ô
         if (randomMoveTimer <= 0)
         {
             const float pi = 3.14159265f;
@@ -219,12 +255,12 @@ void Enemy::EnemyWalk(const Player& player, int freeEnemyCount)
             moveX = std::cos(angle);
             moveY = std::sin(angle);
 
-            // 30ï½120ãƒ•ãƒ¬ãƒ¼ãƒ ï¼ˆç´„0.5ï½2ç§’ï¼‰åŒã˜æ–¹å‘ã¸é€²ã‚€
+            // 30`120ƒtƒŒ[ƒ€i–ñ0.5`2•bj“¯‚¶•ûŒü‚Öi‚Ş
             randomMoveTimer = 30 + std::rand() % 91;
         }
 
         randomMoveTimer--;
-        //çŠ¶æ…‹ã‚’æ­©ãã«å¤‰æ›´ã™ã‚‹
+        //ó‘Ô‚ğ•à‚­‚É•ÏX‚·‚é
         state = EnemyState::Walk;
     }
 	Enemy::enemyMove(freeEnemyCount);
@@ -242,10 +278,10 @@ void Enemy::enemyMove(int freeEnemyCount)
 {
     prevX = x;
     prevY = y;
-    //åå°„å‡¦ç†
+    //”½Ëˆ—
     if (state == EnemyState::Fly)
     {
-        // Xã¨Yã‚’åˆ¥ã€…ã«åˆ¤å®šã—ã€å£ã«å½“ãŸã£ãŸæ–¹å‘ã ã‘åè»¢ã•ã›ã‚‹
+        // X‚ÆY‚ğ•ÊX‚É”»’è‚µA•Ç‚É“–‚½‚Á‚½•ûŒü‚¾‚¯”½“]‚³‚¹‚é
         const float moveAmountX = moveX * flySpeed;
         const float moveAmountY = moveY * flySpeed;
 
@@ -272,10 +308,10 @@ void Enemy::enemyMove(int freeEnemyCount)
         return;
     }
 
-    // è‡ªç”±ã«å‹•ã‘ã‚‹æ•µãŒæ¸›ã‚‹ã»ã©é€Ÿåº¦ã‚’ä¸Šã’ã‚‹
-    //â†“åˆæœŸã®Enemyã®æ•°ã«åˆã‚ã›ã‚‹
+    // ©—R‚É“®‚¯‚é“G‚ªŒ¸‚é‚Ù‚Ç‘¬“x‚ğã‚°‚é
+    //«‰Šú‚ÌEnemy‚Ì”‚É‡‚í‚¹‚é
     constexpr int INITIAL_FREE_ENEMY_COUNT = 10;
-    //â†“ä¸€ä½“æ¸›ã‚‹ã”ã¨ã«ã“ã®æ•°å­—åˆ†ã‚¹ãƒ”ãƒ¼ãƒ‰ãŒåŠ ç®—ã•ã‚Œã‚‹
+    //«ˆê‘ÌŒ¸‚é‚²‚Æ‚É‚±‚Ì”š•ªƒXƒs[ƒh‚ª‰ÁZ‚³‚ê‚é
     constexpr float SPEED_UP_PER_MISSING_ENEMY = 0.8f;
 
     int missingCount = INITIAL_FREE_ENEMY_COUNT - freeEnemyCount;
@@ -284,10 +320,22 @@ void Enemy::enemyMove(int freeEnemyCount)
     float speedMultiplier =
         1.0f + missingCount * SPEED_UP_PER_MISSING_ENEMY;
 
-    x += moveX * speed * speedMultiplier;
-    y += moveY * speed * speedMultiplier;
-    //å‹•ã„ãŸå¾Œã«ã€å£ã«å…¥ã£ã¦ã„ãŸã‚‰æˆ»ã™
-    Enemy::WallHitdirection();
+    float moveStep = speed * speedMultiplier;
+  /*  x += moveX * speed * speedMultiplier;
+    y += moveY * speed * speedMultiplier;*/
+
+    x += moveX * moveStep;
+    if (Enemy::IsWall(static_cast<int>(x), static_cast<int>(y), static_cast<int>(radius)))
+    {
+        x = prevX;
+    }
+    y += moveY * moveStep;
+    if (Enemy::IsWall(static_cast<int>(x), static_cast<int>(y), static_cast<int>(radius)))
+    {
+        y = prevY;
+    }
+    //“®‚¢‚½Œã‚ÉA•Ç‚É“ü‚Á‚Ä‚¢‚½‚ç–ß‚·
+   /* Enemy::WallHitdirection();*/
 }
 
 void Enemy::CatchEnemy()
@@ -296,13 +344,13 @@ void Enemy::CatchEnemy()
 	y = leader->y + offsetY;
 }
 
-//ãƒ•ãƒ¬ãƒ¼ãƒ æ›´æ–°
+//ƒtƒŒ[ƒ€XV
 void Enemy::Update(const Player& player, int freeEnemyCount)
 {
-	//ã‚¹ã‚¤ãƒƒãƒæ–‡ã§çŠ¶æ…‹ã”ã¨ã«å‡¦ç†ã‚’åˆ†ã‘ã‚‹
+	//ƒXƒCƒbƒ`•¶‚Åó‘Ô‚²‚Æ‚Éˆ—‚ğ•ª‚¯‚é
     switch (state)
     {
-	case EnemyState::Walk: //æ­©ãçŠ¶æ…‹ã®å‡¦ç†
+	case EnemyState::Walk: //•à‚­ó‘Ô‚Ìˆ—
 		Enemy::EnemyWalk(player, freeEnemyCount);
         if (Enemy::IsInEscapeRange(player) == true && state == EnemyState::Walk)
         {
@@ -311,7 +359,7 @@ void Enemy::Update(const Player& player, int freeEnemyCount)
         Enemy::CheckHitPlayer(player);
         break;
 
-	case EnemyState::Escape: //é€ƒã’ã‚‹çŠ¶æ…‹ã®å‡¦ç†
+	case EnemyState::Escape: //“¦‚°‚éó‘Ô‚Ìˆ—
 		Enemy::EnemyEscape(player, freeEnemyCount);
         if (Enemy::IsInEscapeRange(player) != true && state == EnemyState::Escape)
         {
@@ -320,23 +368,23 @@ void Enemy::Update(const Player& player, int freeEnemyCount)
         Enemy::CheckHitPlayer(player);
         break;
 
-	case EnemyState::PlayerCatch: //ãã£ã¤ã„ãŸçŠ¶æ…‹ã®å‡¦ç†
+	case EnemyState::PlayerCatch: //‚­‚Á‚Â‚¢‚½ó‘Ô‚Ìˆ—
         Enemy::CatchPlayer(player);
         break;
 
-	case EnemyState::Fly://é£›ã¶çŠ¶æ…‹ã®å‡¦ç†
+	case EnemyState::Fly://”ò‚Ôó‘Ô‚Ìˆ—
         enemyMove(freeEnemyCount);
-		//é£›ã‚“ã§ã„ã‚‹é–“ã¯å¾ã€…ã«é€Ÿåº¦ã‚’è½ã¨ã™
+		//”ò‚ñ‚Å‚¢‚éŠÔ‚Í™X‚É‘¬“x‚ğ—‚Æ‚·
 		flySpeed -= 0.05f;
-		if (flySpeed <= 0.0f)//é€Ÿåº¦ãŒ0ã«ãªã£ãŸã‚‰æ­©ãçŠ¶æ…‹ã«æˆ»ã™
+		if (flySpeed <= 0.0f)//‘¬“x‚ª0‚É‚È‚Á‚½‚ç•à‚­ó‘Ô‚É–ß‚·
 		{
 			flySpeed = 0.0f;
 			state = EnemyState::Walk;
 		}
         break;
 
-	case EnemyState::EnemyCatch://CPUã«ãã£ã¤ã„ãŸçŠ¶æ…‹ã®å‡¦ç†
-		if (leader == nullptr)//ãƒªãƒ¼ãƒ€ãƒ¼ãŒã„ãªã„å ´åˆã¯ä½•ã‚‚ã—ãªã„
+	case EnemyState::EnemyCatch://CPU‚É‚­‚Á‚Â‚¢‚½ó‘Ô‚Ìˆ—
+		if (leader == nullptr)//ƒŠ[ƒ_[‚ª‚¢‚È‚¢ê‡‚Í‰½‚à‚µ‚È‚¢
         {
             break;
         }
@@ -348,7 +396,7 @@ void Enemy::Update(const Player& player, int freeEnemyCount)
 			Enemy::CheckHitPlayer(player);
             break;
         }
-		//ãƒªãƒ¼ãƒ€ãƒ¼ãŒã„ã‚‹å ´åˆã¯ãƒªãƒ¼ãƒ€ãƒ¼ã®ä½ç½®ã«ãã£ã¤ã
+		//ƒŠ[ƒ_[‚ª‚¢‚éê‡‚ÍƒŠ[ƒ_[‚ÌˆÊ’u‚É‚­‚Á‚Â‚­
         CatchEnemy();
         break;
     }
@@ -363,103 +411,103 @@ void Enemy::SetOffset(float offX, float offY)
 float Enemy::GetRadius()const { return radius; }
 
 void Enemy::Shoot(float dirX, float dirY, float power) {
-    // æ•ã¾ã£ã¦ã„ã‚‹Enemyã ã‘æ‰“ã¦ã‚‹
+    // •ß‚Ü‚Á‚Ä‚¢‚éEnemy‚¾‚¯‘Å‚Ä‚é
     if (state != EnemyState::PlayerCatch)
     {
         return;
     }
 
-    // é£›ã¶æ–¹å‘ã‚’è¦šãˆã¦ãŠãï¼ˆFly ã®é–“ã¯ã“ã®æ–¹å‘ã«é€²ã‚€ï¼‰
+    // ”ò‚Ô•ûŒü‚ğŠo‚¦‚Ä‚¨‚­iFly ‚ÌŠÔ‚Í‚±‚Ì•ûŒü‚Éi‚Şj
     moveX = dirX;
     moveY = dirY;
 
-    // é£›ã¶é€Ÿåº¦ã‚’ power ã«åˆã‚ã›ã¦è¨­å®šã™ã‚‹ï¼ˆä¾‹ï¼špower ã‚’ãã®ã¾ã¾ä½¿ã†ã‹å€ç‡ã‚’ã‹ã‘ã‚‹ï¼‰
-    flySpeed = power; // â€»ã‚‚ã—é…ã™ãã‚‹/é€Ÿã™ãã‚‹å ´åˆã¯ power * 0.1f ãªã©ã§èª¿æ•´ã—ã¦ãã ã•ã„
+    // ”ò‚Ô‘¬“x‚ğ power ‚É‡‚í‚¹‚Äİ’è‚·‚éi—áFpower ‚ğ‚»‚Ì‚Ü‚Üg‚¤‚©”{—¦‚ğ‚©‚¯‚éj
+    flySpeed = power; // ¦‚à‚µ’x‚·‚¬‚é/‘¬‚·‚¬‚éê‡‚Í power * 0.1f ‚È‚Ç‚Å’²®‚µ‚Ä‚­‚¾‚³‚¢
 
-    // çŠ¶æ…‹ã‚’é£›ã‚“ã§ã„ã‚‹ã«å¤‰æ›´ã™ã‚‹
+    // ó‘Ô‚ğ”ò‚ñ‚Å‚¢‚é‚É•ÏX‚·‚é
     state = EnemyState::Fly;
 }
 
-//æŒ‡å®šã—ãŸå ´æ‰€(x, y)ã«Enemyã‚’ç½®ã„ãŸã¨ãã€å£ã‹ãƒãƒƒãƒ—ã®å¤–ã«ã‹ã‹ã‚‹ã‹ã‚’èª¿ã¹ã‚‹
-//static ãªã®ã§ã€Enemyã‚’ä½œã‚‹å‰ï¼ˆå‡ºç¾ã®å ´æ‰€ã‚’æ±ºã‚ã‚‹ã¨ãï¼‰ã§ã‚‚ Enemy::IsWall(x, y, åŠå¾„) ã§å‘¼ã¹ã‚‹
-//å£ã‹ãƒãƒƒãƒ—ã®å¤–ã«ã‹ã‹ã£ã¦ã„ãŸã‚‰ trueã€ã‹ã‹ã£ã¦ã„ãªã‘ã‚Œã° false ã‚’è¿”ã™
+//w’è‚µ‚½êŠ(x, y)‚ÉEnemy‚ğ’u‚¢‚½‚Æ‚«A•Ç‚©ƒ}ƒbƒv‚ÌŠO‚É‚©‚©‚é‚©‚ğ’²‚×‚é
+//static ‚È‚Ì‚ÅAEnemy‚ğì‚é‘OioŒ»‚ÌêŠ‚ğŒˆ‚ß‚é‚Æ‚«j‚Å‚à Enemy::IsWall(x, y, ”¼Œa) ‚ÅŒÄ‚×‚é
+//•Ç‚©ƒ}ƒbƒv‚ÌŠO‚É‚©‚©‚Á‚Ä‚¢‚½‚ç trueA‚©‚©‚Á‚Ä‚¢‚È‚¯‚ê‚Î false ‚ğ•Ô‚·
 bool Enemy::IsWall(int x, int y, int radius)
 {
-    //ãƒãƒƒãƒ—ã®æƒ…å ±ã¨ã€1ãƒã‚¹ã®å¤§ãã•ã‚’å–å¾—ã™ã‚‹
+    //ƒ}ƒbƒv‚Ìî•ñ‚ÆA1ƒ}ƒX‚Ì‘å‚«‚³‚ğæ“¾‚·‚é
     StageMap& stagemap = StageMap::GetInstance();
     const auto& map = stagemap.GetMAP();
     int TileSize = stagemap.GetTileSize();
 
-    //ãƒãƒƒãƒ—ã¯ç”»é¢ã®çœŸã‚“ä¸­ã«å¯„ã›ã¦æã‹ã‚Œã¦ã„ã‚‹ã®ã§ã€å·¦å´ã®ç©ºç™½ã®å¤§ãã•ã‚’è¨ˆç®—ã™ã‚‹
+    //ƒ}ƒbƒv‚Í‰æ–Ê‚Ì^‚ñ’†‚ÉŠñ‚¹‚Ä•`‚©‚ê‚Ä‚¢‚é‚Ì‚ÅA¶‘¤‚Ì‹ó”’‚Ì‘å‚«‚³‚ğŒvZ‚·‚é
     int MapWidth = static_cast<int>(map[0].size());
     int mapOffsetX = (Config::Width - MapWidth * TileSize) / 2;
 
-    //x, y ã¯ä¸­å¿ƒãªã®ã§ã€åŠå¾„ã‚’ä½¿ã£ã¦å››éš…ï¼ˆå·¦ãƒ»å³ãƒ»ä¸Šãƒ»ä¸‹ã®ç«¯ï¼‰ã‚’å‡ºã™
-    //å³ã¨ä¸‹ã¯ -1 ã—ã¦ã€ã¡ã‚‡ã†ã©ãƒã‚¹ã®å¢ƒç›®ã®ã¨ãã«éš£ã®ãƒã‚¹ã‚’èª¿ã¹ãªã„ã‚ˆã†ã«ã™ã‚‹
+    //x, y ‚Í’†S‚È‚Ì‚ÅA”¼Œa‚ğg‚Á‚Äl‹÷i¶E‰EEãE‰º‚Ì’[j‚ğo‚·
+    //‰E‚Æ‰º‚Í -1 ‚µ‚ÄA‚¿‚å‚¤‚Çƒ}ƒX‚Ì‹«–Ú‚Ì‚Æ‚«‚É—×‚Ìƒ}ƒX‚ğ’²‚×‚È‚¢‚æ‚¤‚É‚·‚é
     int left = static_cast<int>(x - radius);
     int right = static_cast<int>(x + radius - 1);
     int top = static_cast<int>(y - radius);
     int bottom = static_cast<int>(y + radius - 1);
 
-    //å››éš…ãŒä½•åˆ—ç›®ã‹ã‚’å‡ºã™ï¼ˆå·¦ã®ç©ºç™½ã‚’å¼•ã„ã¦ã‹ã‚‰ã€1ãƒã‚¹ã®å¤§ãã•ã§å‰²ã‚‹ï¼‰
+    //l‹÷‚ª‰½—ñ–Ú‚©‚ğo‚·i¶‚Ì‹ó”’‚ğˆø‚¢‚Ä‚©‚çA1ƒ}ƒX‚Ì‘å‚«‚³‚ÅŠ„‚éj
     int GridX[2] =
     {
         (right - mapOffsetX) / TileSize,
         (left - mapOffsetX) / TileSize
     };
 
-    //å››éš…ãŒä½•è¡Œç›®ã‹ã‚’å‡ºã™ï¼ˆ1ãƒã‚¹ã®å¤§ãã•ã§å‰²ã‚‹ï¼‰
+    //l‹÷‚ª‰½s–Ú‚©‚ğo‚·i1ƒ}ƒX‚Ì‘å‚«‚³‚ÅŠ„‚éj
     int GridY[2] =
     {
         top / TileSize,
         bottom / TileSize
     };
 
-    //åˆ—2ã¤ Ã— è¡Œ2ã¤ ï¼ å››éš…ã®ãƒã‚¹ã‚’å…¨éƒ¨èª¿ã¹ã‚‹
+    //—ñ2‚Â ~ s2‚Â  l‹÷‚Ìƒ}ƒX‚ğ‘S•”’²‚×‚é
     for (int gy : GridY)
     {
         for (int gx : GridX)
         {
-            // ãƒãƒƒãƒ—ã®å¤–ãªã‚‰ç§»å‹•ã§ããªã„
-            //ï¼ˆå…ˆã«èª¿ã¹ãªã„ã¨ã€map[gy][gx] ã§ãªã„å ´æ‰€ã‚’è¦‹ã¦ã—ã¾ã„è½ã¡ã‚‹ï¼‰
+            // ƒ}ƒbƒv‚ÌŠO‚È‚çˆÚ“®‚Å‚«‚È‚¢
+            //iæ‚É’²‚×‚È‚¢‚ÆAmap[gy][gx] ‚Å‚È‚¢êŠ‚ğŒ©‚Ä‚µ‚Ü‚¢—‚¿‚éj
             if (gy < 0 || gy >= map.size() ||
                 gx < 0 || gx >= map[gy].size())
             {
                 return true;
             }
 
-            // 2ã¯å£ãªã®ã§ç§»å‹•ã§ããªã„
+            // 2‚Í•Ç‚È‚Ì‚ÅˆÚ“®‚Å‚«‚È‚¢
             if (map[gy][gx] == 2)
             {
                 return true;
             }
         }
     }
-    //å››éš…ã®ã©ã“ã‚‚å£ã§ã¯ãªã‹ã£ãŸ
+    //l‹÷‚Ì‚Ç‚±‚à•Ç‚Å‚Í‚È‚©‚Á‚½
     return false;
 }
 
-//å‹•ã„ãŸå¾Œï¼ˆã¾ãŸã¯æŠ¼ã•ã‚ŒãŸå¾Œï¼‰ã«å‘¼ã¶
-//ä»Šã®ä½ç½®ã§å››éš…ã®ã©ã“ã‹ãŒå£ã‹ãƒãƒƒãƒ—ã®å¤–ã«ã‹ã‹ã£ã¦ã„ãŸã‚‰ã€å‹•ãå‰ã®ä½ç½®ï¼ˆprevX, prevYï¼‰ã«æˆ»ã™
-//prevX, prevY ã¯ enemyMove() ã§å‹•ãå‰ã«ä¿å­˜ã—ã¦ã„ã‚‹ã®ã§ã€è‡ªåˆ†ã§å‹•ãEnemyã®ã¨ãã ã‘å‘¼ã¶
+//“®‚¢‚½Œãi‚Ü‚½‚Í‰Ÿ‚³‚ê‚½Œãj‚ÉŒÄ‚Ô
+//¡‚ÌˆÊ’u‚Ål‹÷‚Ì‚Ç‚±‚©‚ª•Ç‚©ƒ}ƒbƒv‚ÌŠO‚É‚©‚©‚Á‚Ä‚¢‚½‚çA“®‚­‘O‚ÌˆÊ’uiprevX, prevYj‚É–ß‚·
+//prevX, prevY ‚Í enemyMove() ‚Å“®‚­‘O‚É•Û‘¶‚µ‚Ä‚¢‚é‚Ì‚ÅA©•ª‚Å“®‚­Enemy‚Ì‚Æ‚«‚¾‚¯ŒÄ‚Ô
 void Enemy::WallHitdirection()
 {
-    //ãƒãƒƒãƒ—ã®æƒ…å ±ã¨ã€1ãƒã‚¹ã®å¤§ãã•ã‚’å–å¾—ã™ã‚‹
+    //ƒ}ƒbƒv‚Ìî•ñ‚ÆA1ƒ}ƒX‚Ì‘å‚«‚³‚ğæ“¾‚·‚é
     StageMap& stagemap = StageMap::GetInstance();
     const auto& map = stagemap.GetMAP();
     int TileSize = stagemap.GetTileSize();
 
-    //ãƒãƒƒãƒ—ã¯ç”»é¢ã®çœŸã‚“ä¸­ã«å¯„ã›ã¦æã‹ã‚Œã¦ã„ã‚‹ã®ã§ã€å·¦å´ã®ç©ºç™½ã®å¤§ãã•ã‚’è¨ˆç®—ã™ã‚‹
+    //ƒ}ƒbƒv‚Í‰æ–Ê‚Ì^‚ñ’†‚ÉŠñ‚¹‚Ä•`‚©‚ê‚Ä‚¢‚é‚Ì‚ÅA¶‘¤‚Ì‹ó”’‚Ì‘å‚«‚³‚ğŒvZ‚·‚é
     int MapWidth = static_cast<int>(map[0].size());
     int mapOffsetX = (Config::Width - MapWidth * TileSize) / 2;
 
-    //x, y ã¯ä¸­å¿ƒãªã®ã§ã€åŠå¾„ã‚’ä½¿ã£ã¦å››éš…ï¼ˆå·¦ãƒ»å³ãƒ»ä¸Šãƒ»ä¸‹ã®ç«¯ï¼‰ã‚’å‡ºã™
+    //x, y ‚Í’†S‚È‚Ì‚ÅA”¼Œa‚ğg‚Á‚Äl‹÷i¶E‰EEãE‰º‚Ì’[j‚ğo‚·
     int left = static_cast<int>(x - radius);
     int right = static_cast<int>(x + radius -1);
     int top = static_cast<int>(y - radius);
     int bottom = static_cast<int>(y + radius -1);
 
-    //å››éš…ãŒä½•åˆ—ç›®ã‹ãƒ»ä½•è¡Œç›®ã‹ã‚’å‡ºã™
+    //l‹÷‚ª‰½—ñ–Ú‚©E‰½s–Ú‚©‚ğo‚·
     int GridX[2] =
     {
         (right - mapOffsetX) / TileSize,
@@ -476,8 +524,8 @@ void Enemy::WallHitdirection()
     {
         for (int gx : GridX)
         {
-            // ãƒãƒƒãƒ—ã®å¤–ãªã‚‰ç§»å‹•ã§ããªã„ â†’ å‹•ãå‰ã®ä½ç½®ã«æˆ»ã—ã¦çµ‚ã‚ã‚‹
-            //ï¼ˆreturn ã—ãªã„ã¨ã€ä¸‹ã® map[gy][gx] ã§ãªã„å ´æ‰€ã‚’è¦‹ã¦ã—ã¾ã„è½ã¡ã‚‹ï¼‰
+            // ƒ}ƒbƒv‚ÌŠO‚È‚çˆÚ“®‚Å‚«‚È‚¢ ¨ “®‚­‘O‚ÌˆÊ’u‚É–ß‚µ‚ÄI‚í‚é
+            //ireturn ‚µ‚È‚¢‚ÆA‰º‚Ì map[gy][gx] ‚Å‚È‚¢êŠ‚ğŒ©‚Ä‚µ‚Ü‚¢—‚¿‚éj
             if (gy < 0 || gy >= map.size() ||
                 gx < 0 || gx >= map[gy].size())
             {
@@ -486,7 +534,7 @@ void Enemy::WallHitdirection()
                 return;
             }
 
-            // 2ã¯å£ãªã®ã§ç§»å‹•ã§ããªã„ â†’ å‹•ãå‰ã®ä½ç½®ã«æˆ»ã—ã¦çµ‚ã‚ã‚‹
+            // 2‚Í•Ç‚È‚Ì‚ÅˆÚ“®‚Å‚«‚È‚¢ ¨ “®‚­‘O‚ÌˆÊ’u‚É–ß‚µ‚ÄI‚í‚é
             if (map[gy][gx] == 2)
             {
                 x = prevX;
