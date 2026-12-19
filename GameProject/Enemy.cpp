@@ -76,6 +76,7 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
         return;
     }
 
+
     // 2体のEnemyの中心間の距離を調べる
     const float diffX = x - other.x;
     const float diffY = y - other.y;
@@ -109,6 +110,7 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
     if (Enemy::IsFree() == true)
     {
         Enemy::WallHitdirection();
+
     }
     // 相手がPlayerにくっついている場合は、接触したEnemyも捕まる
     if (other.IsAttached())
@@ -199,10 +201,10 @@ void Enemy::EnemyEscape(const Player& player, int freeEnemyCount)
     //Playerから離れる方向へ移動
     if (distances < Runaway * Runaway && distances > 0.001f)
     {
-       /* float distance = sqrt(distances);
-        moveX = dx / distance;
-        moveY = dy / distance;*/
+       
         float baseangle = std::atan2(dy, dx);
+
+        float turnSign = (reinterpret_cast<uintptr_t>(this) & 2 == 0) ? 1.0 : -1.0f;
 
         const float angleOffset[] = {
             0.0f,
@@ -212,24 +214,32 @@ void Enemy::EnemyEscape(const Player& player, int freeEnemyCount)
             2.09f,-2.09f//±120度
         };
 
-        float CheckDist = radius + 10.0f;
+        float CheckDist = radius + 12.0f;
         bool foundSafeDir = false;
 
         for (float offset : angleOffset)
         {
-            float testAngle = baseangle + offset;
-            float testDirX = std::cos(testAngle);
-            float testDirY = std::sin(testAngle);
-
-            int nextX = static_cast<int>(x + testDirX * CheckDist);
-            int nextY = static_cast<int>(y + testDirY * CheckDist);
-            if (!Enemy::IsWall(nextX, nextY, static_cast<int>(radius)))
+            float signs[2] = { turnSign,-turnSign };
+            int loopCount = (offset == 0.0f) ? 1 : 2;
+            
+            for (int i = 0; i < loopCount; ++i)
             {
-                moveX = testDirX;
-                moveY = testDirY;
-                foundSafeDir = true;
-                break;
+                float testAngle = baseangle + offset;
+                float testDirX = std::cos(testAngle);
+                float testDirY = std::sin(testAngle);
+
+                int nextX = static_cast<int>(x + testDirX * CheckDist);
+                int nextY = static_cast<int>(y + testDirY * CheckDist);
+                if (!Enemy::IsWall(nextX, nextY, static_cast<int>(radius)))
+                {
+                    moveX = testDirX;
+                    moveY = testDirY;
+                    foundSafeDir = true;
+                    break;
+                }
+               
             }
+            if (foundSafeDir)break;
         }
         if (!foundSafeDir)
         {
@@ -321,9 +331,7 @@ void Enemy::enemyMove(int freeEnemyCount)
         1.0f + missingCount * SPEED_UP_PER_MISSING_ENEMY;
 
     float moveStep = speed * speedMultiplier;
-  /*  x += moveX * speed * speedMultiplier;
-    y += moveY * speed * speedMultiplier;*/
-
+  
     x += moveX * moveStep;
     if (Enemy::IsWall(static_cast<int>(x), static_cast<int>(y), static_cast<int>(radius)))
     {
@@ -334,8 +342,7 @@ void Enemy::enemyMove(int freeEnemyCount)
     {
         y = prevY;
     }
-    //動いた後に、壁に入っていたら戻す
-   /* Enemy::WallHitdirection();*/
+  
 }
 
 void Enemy::CatchEnemy()
