@@ -242,13 +242,33 @@ void Enemy::enemyMove(int freeEnemyCount)
 {
     prevX = x;
     prevY = y;
-
+    //反射処理
     if (state == EnemyState::Fly)
     {
-        x += moveX * flySpeed;
-        y += moveY * flySpeed;
-        //動いた後に、壁に入っていたら戻す
-        Enemy::WallHitdirection();
+        // XとYを別々に判定し、壁に当たった方向だけ反転させる
+        const float moveAmountX = moveX * flySpeed;
+        const float moveAmountY = moveY * flySpeed;
+
+        x += moveAmountX;
+        if (Enemy::IsWall(
+            static_cast<int>(x),
+            static_cast<int>(y),
+            static_cast<int>(radius)))
+        {
+            x -= moveAmountX;
+            moveX = -moveX;
+        }
+
+        y += moveAmountY;
+        if (Enemy::IsWall(
+            static_cast<int>(x),
+            static_cast<int>(y),
+            static_cast<int>(radius)))
+        {
+            y -= moveAmountY;
+            moveY = -moveY;
+        }
+
         return;
     }
 
