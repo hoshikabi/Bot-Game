@@ -9,4 +9,5 @@ enum class EnemyState
 	PlayerCatch,//ぷれいやーに捕まる
 	Fly,//ぷれいやーに飛ばされる
 	EnemyCatch,//Enemy同士でくっつく
+	Stun,//スタンさせる
 };

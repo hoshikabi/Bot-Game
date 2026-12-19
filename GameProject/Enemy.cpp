@@ -93,18 +93,23 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 
     const float distance = sqrt(distanceSquared);
 
-    if (distance == 0.0f)
+    if (state != EnemyState::Stun)
     {
-        // 中心が完全に同じ位置の場合は、横に押し出す
-        x = other.x + touchDistance;
+        if (distance == 0.0f)
+        {
+            // 中心が完全に同じ位置の場合は、横に押し出す
+            x = other.x + touchDistance;
+        }
+        else
+        {
+            // 重なった分だけ、このEnemyを相手から遠ざける
+            const float overlap = touchDistance - distance;
+            x += diffX / distance * overlap;
+            y += diffY / distance * overlap;
+        }
     }
-    else
-    {
-        // 重なった分だけ、このEnemyを相手から遠ざける
-        const float overlap = touchDistance - distance;
-        x += diffX / distance * overlap;
-        y += diffY / distance * overlap;
-    }
+
+    
     //押し戻しで壁に入ったら戻す
     //歩く・逃げるEnemyだけ（EnemyCatch は enemyMove() を通らず prevX, prevY が古いので、呼ぶと昔の場所にワープしてしまう）
     if (Enemy::IsFree() == true)
@@ -125,7 +130,7 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
         EnemyCount = 0;
     }
 	// どちらかが飛んでいる場合は、もう一方を捕まえる
-	if (IsShot() && other.IsFree()) // 自分が飛んでいて、相手が自由な状態なら
+	/*if (IsShot() && other.IsFree()) // 自分が飛んでいて、相手が自由な状態なら
 	{
 		leader = &other; 
 		offsetX = x - other.x;
@@ -149,7 +154,16 @@ void Enemy::CheckHitEnemy(Enemy& other, const Player& player)
 		other.offsetY = other.y - leader->y;
 		leader->EnemyCount++;
 		other.state = EnemyState::EnemyCatch;
-	}
+	}*/
+
+    //スタン
+    if (IsFree() && other.IsShot())
+    {
+        state = EnemyState::Stun;
+        other.state = EnemyState::Stun;
+        StunFrame = 180;
+        other.StunFrame = 180;
+    }
 }
 
 void Enemy::CheckHitPlayer(const Player& player)
@@ -281,6 +295,17 @@ void Enemy::CatchPlayer(const Player& player)
  
     x = player.GetX() + offsetX;
     y = player.GetY() + offsetY;
+
+    float rate = 1.0f;
+    while (Enemy::IsWall(
+        static_cast<int>(x),
+        static_cast<int>(y),
+        static_cast<int>(radius)) && rate > 0.0f)
+    {
+        rate -= 0.1f;
+        x = player.GetX() + offsetX * rate;
+        y = player.GetY() + offsetY * rate;
+    }
     
 }
 
@@ -405,6 +430,14 @@ void Enemy::Update(const Player& player, int freeEnemyCount)
         }
 		//リーダーがいる場合はリーダーの位置にくっつく
         CatchEnemy();
+
+    case EnemyState::Stun:
+        StunFrame -= 1;
+        if (StunFrame == 0)
+        {
+            state = EnemyState::Walk;
+        }
+        Enemy::CheckHitPlayer(player);
         break;
     }
 }

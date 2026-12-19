@@ -65,6 +65,8 @@ private:
 
     int imageHandle;
 
+    int StunFrame = 0;
+
     //当たった瞬間
     void CheckHitPlayer(const Player& player);
     //Enemyが逃げる処理を作る

@@ -53,6 +53,11 @@ void Player::Draw()
 			static_cast<int>(selectEnemy->radius), GetColor(255, 255, 255), FALSE);
 	}
 
+	//è‚¿‚Ì”‚ğ‰E‰º‚É•\¦‚·‚é
+	SetFontSize(48);
+	DrawFormatString(1700, 1000, GetColor(255, 255, 255), "~%d", static_cast<int>(playerhand.size()));
+	SetFontSize(16);
+
 #ifdef _DEBUG
 	DrawRect(0x0000ff, false);
 #endif // 
@@ -198,7 +203,11 @@ void Player::HitEnemy(std::vector<Enemy*>& enemies)
 
 		Enemy* selectEnemy = playerhand[choice];
 		float attachDistance = r + selectEnemy->GetRadius();
-		selectEnemy->SetOffset(-aimDirX * attachDistance, -aimDirY * attachDistance);
+		for (Enemy* e : playerhand)
+		{
+			e->SetOffset(-aimDirX * attachDistance, -aimDirY * attachDistance);
+		}
+		
 	}
 }
 
