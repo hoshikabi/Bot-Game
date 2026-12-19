@@ -329,7 +329,7 @@ void Player::ShotEnemy()
 
 
 			//ドラッグ時間に応じて発射速度を変更
-			float power = -SHOT_POWER_MIN;
+			float power = SHOT_POWER_MIN;
 			if (ChargeTime >= DRAG_DURATION_MAX)
 			{
 				power = SHOT_POWER_MAX;
