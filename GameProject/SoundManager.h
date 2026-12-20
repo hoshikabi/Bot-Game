@@ -45,7 +45,7 @@ private:
 	std::unordered_map<SeId, int>m_seHandle;
 
 	BgmId m_currentBgm = BgmId::None;
-	int m_bgmVolume = 180;
+	int m_bgmVolume = 80;
 	int m_seVolume = 200;
 };
 

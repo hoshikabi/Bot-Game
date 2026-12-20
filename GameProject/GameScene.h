@@ -1,26 +1,29 @@
 #pragma once
-#include<vector>
+#include <vector>
+#include "UI.h"
 
 class Player;
 class Enemy;
 
 enum class GameAction {
-	None, BackToTitle
+    None, BackToTitle
 };
 
 class GameScene
 {
 public:
-	GameScene();
-	~GameScene();
+    GameScene();
+    ~GameScene();
 
-	GameScene(const GameScene&) = delete;
-	GameScene& operator = (const GameScene&) = delete;
+    GameScene(const GameScene&) = delete;
+    GameScene& operator = (const GameScene&) = delete;
 
-	GameAction Update();
-	void Draw()const;
+    GameAction Update();
+    void Draw() const;
+
 private:
-	Player* player;
-	std::vector<Enemy*> enemies;
-};
+    Player* player;
+    std::vector<Enemy*> enemies;
 
+    UI ui; // ★追加
+};
