@@ -3,94 +3,96 @@
 class Enemy;
 //{
 //public:
-//	int ex, ey;//æ•µã®ä¸­å¿ƒåº§æ¨™
-//	int er;//æ•µã®åŠå¾„
+//	int ex, ey;//“G‚Ì’†SÀ•W
+//	int er;//“G‚Ì”¼Œa
 //
-//	bool isAttached = false; // ãã£ã¤ã„ã¦ã„ã‚‹ã‹
-//	float offsetX = 0;       // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ç›¸å¯¾ä½ç½®
+//	bool isAttached = false; // ‚­‚Á‚Â‚¢‚Ä‚¢‚é‚©
+//	float offsetX = 0;       // ƒvƒŒƒCƒ„[‚Ì‘Š‘ÎˆÊ’u
 //	float offsetY = 0;
 //	int EnemyColor;
 //	bool isShot = false;
-//	float vx, vy; // æ•µã®ç™ºå°„æ™‚ã®ç§»å‹•é€Ÿåº¦
+//	float vx, vy; // “G‚Ì”­Ë‚ÌˆÚ“®‘¬“x
 //};
 
 class Player
 {
 protected:
 	float posX, posY;
-	int r = 32;//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®åŠå¾„
+	int r = 32;//ƒvƒŒƒCƒ„[‚Ì”¼Œa
 	int size = 64;
 	int Img;
 
-	//ãƒã‚¦ã‚¹å…¥åŠ›é–¢ä¿‚
+	//ƒ}ƒEƒX“ü—ÍŠÖŒW
 	int choice = 0;
 	int prevMouse = 0;
 	int currentMouse = 0;
-	int dragStartX, dragStartY;//é–‹å§‹ä½ç½®
-	int ChargeStartTime = 0;//ãƒ‰ãƒ©ãƒƒã‚°é–‹å§‹æ™‚é–“
-	int ChargeTime = 0;//ãƒ‰ãƒ©ãƒƒã‚°æ™‚é–“
-	bool isCharge = false; // ãƒ‰ãƒ©ãƒƒã‚°ä¸­ã‹ã©ã†ã‹
+	int dragStartX, dragStartY;//ŠJnˆÊ’u
+	int ChargeStartTime = 0;//ƒhƒ‰ƒbƒOŠJnŠÔ
+	int ChargeTime = 0;//ƒhƒ‰ƒbƒOŠÔ
+	bool isCharge = false; // ƒhƒ‰ƒbƒO’†‚©‚Ç‚¤‚©
 
-	float vx, vy;//å¼•ã£å¼µã£ãŸæ™‚ã®ç§»å‹•é€Ÿåº¦
+	float vx, vy;//ˆø‚Á’£‚Á‚½‚ÌˆÚ“®‘¬“x
 
 
-	//Enemy enemy[3]; //ä»®ã®æ•µã‚’ä¿æŒ
-	std::vector<Enemy*>playerhand; // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒæŒã£ã¦ã„ã‚‹æ•µã‚’ä¿æŒ
+	//Enemy enemy[3]; //‰¼‚Ì“G‚ğ•Û
+	std::vector<Enemy*>playerhand; // ƒvƒŒƒCƒ„[‚ª‚Á‚Ä‚¢‚é“G‚ğ•Û
 	int handCount = 0;
 public:
 	/// <summary>
-	/// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹
+	/// ƒCƒ“ƒXƒ^ƒ“ƒX
 	/// </summary>
 	Player();
 	/// <summary>
-	/// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	/// ƒfƒXƒgƒ‰ƒNƒ^
 	/// </summary>
 	~Player();
 	/// <summary>
-	/// æç”»
+	/// •`‰æ
 	/// </summary>
 	void Draw();
 	/// <summary>
-	/// æ›´æ–°
+	/// XV
 	/// </summary>
 	void Update(std::vector<Enemy*>&enemies);
 	/// <summary>
-	/// ç§»å‹•
+	/// ˆÚ“®
 	/// </summary>
 	void Move();
 
 	/*void PushEnemy();*/
 	/// <summary>
-	/// Enemyã«è§¦ã‚Œã¦ã„ã‚‹ã‹
+	/// Enemy‚ÉG‚ê‚Ä‚¢‚é‚©
 	/// </summary>
-	void HitEnemy(std::vector<Enemy*>&enemies); // æ•µã«ãƒ’ãƒƒãƒˆæ™‚
+	void HitEnemy(std::vector<Enemy*>&enemies); // “G‚Éƒqƒbƒg
 	/// <summary>
-	/// å½“ãŸã‚Šåˆ¤å®š
+	/// “–‚½‚è”»’è
 	/// </summary>
-	/// <param name="player">Playerã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ</param>
-	/// <param name="enemy">Enemyã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ</param>
+	/// <param name="player">PlayerƒIƒuƒWƒFƒNƒg</param>
+	/// <param name="enemy">EnemyƒIƒuƒWƒFƒNƒg</param>
 	/// <returns></returns>
 	/*bool CheckHitCircle(const Player& player, const Enemy& enemy);*/
 	/// <summary>
-/// å½“ãŸã‚Šåˆ¤å®šå¯è¦–åŒ–
+/// “–‚½‚è”»’è‰Â‹‰»
 /// </summary>
-/// <param name="color">è‰²</param>
-/// <param name="isFill">å¡—ã‚Šã¤ã¶ã—</param>
+/// <param name="color">F</param>
+/// <param name="isFill">“h‚è‚Â‚Ô‚µ</param>
 	void DrawRect(unsigned int color,bool isFill);
 	/// <summary>
-	/// Enemyã®é¸æŠ
+	/// Enemy‚Ì‘I‘ğ
 	/// </summary>
 	void ChoiceEnemy();
 	/// <summary>
-	/// ç™ºå°„è»Œé“
+	/// ”­Ë‹O“¹
 	/// </summary>
 	void ShotEnemy();
 	/// <summary>
-	/// ç™ºå°„é€Ÿåº¦å¤‰åŒ–
+	/// ”­Ë‘¬“x•Ï‰»
 	/// </summary>
 	/*void MoveShotEnemy();*/
 
 	float GetX()const;
 
 	float GetY()const;
+
+	int GetHandCount()const;
 };

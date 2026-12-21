@@ -20,13 +20,13 @@ void UI::Reset()
 
 void UI::Update()
 {
-    // ã‚²ãƒ¼ãƒ é–‹å§‹ã‹ã‚‰çµŒéã—ãŸç§’æ•°
+    // ƒQ[ƒ€ŠJn‚©‚çŒo‰ß‚µ‚½•b”
     int elapsedTime = (GetNowCount() - startTime) / 1000;
 
-    // æ®‹ã‚Šæ™‚é–“ã‚’è¨ˆç®—
+    // c‚èŠÔ‚ğŒvZ
     remainingTime = TIME_LIMIT - elapsedTime;
 
-    // 0ç§’ä»¥ä¸‹ã«ãªã‚‰ãªã„ã‚ˆã†ã«ã™ã‚‹
+    // 0•bˆÈ‰º‚É‚È‚ç‚È‚¢‚æ‚¤‚É‚·‚é
     if (remainingTime < 0)
     {
         remainingTime = 0;
@@ -43,13 +43,13 @@ void UI::Draw() const
 
     unsigned int color = GetColor(255, 255, 255);
 
-    // æ®‹ã‚Š10ç§’ä»¥ä¸‹ã§èµ¤è‰²
+    // c‚è10•bˆÈ‰º‚ÅÔF
     if (remainingTime <= 10)
     {
         color = GetColor(255, 0, 0);
     }
 
-    // ã‚¿ã‚¤ãƒãƒ¼ã®èƒŒæ™¯
+    // ƒ^ƒCƒ}[‚Ì”wŒi
     DrawBox(
         centerX - 120, 5,
         centerX + 120, 80,
@@ -57,7 +57,7 @@ void UI::Draw() const
         TRUE
     );
 
-    // æ®‹ã‚Šæ™‚é–“ã®è¡¨ç¤º
+    // c‚èŠÔ‚Ì•\¦
     DrawExtendFormatString(
         centerX - GetDrawStringWidth("00:00", 5) * 3 / 2,
         15,
@@ -66,4 +66,9 @@ void UI::Draw() const
         "%02d:%02d",
         minutes, seconds
     );
+}
+
+int UI::GetRemainingTime()const
+{
+    return remainingTime;
 }

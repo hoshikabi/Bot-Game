@@ -363,3 +363,8 @@ float Player::GetY()const
 {
 	return posY + size / 2.0f;
 }
+
+int Player::GetHandCount()const
+{
+	return static_cast<int>(playerhand.size());
+}

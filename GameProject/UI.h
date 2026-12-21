@@ -3,8 +3,8 @@
 class UI
 {
 private:
-    int startTime;      // ã‚²ãƒ¼ãƒ é–‹å§‹æ™‚é–“
-    int remainingTime;  // æ®‹ã‚Šæ™‚é–“
+    int startTime;      // ƒQ[ƒ€ŠJnŠÔ
+    int remainingTime;  // c‚èŠÔ
 
 public:
     UI();

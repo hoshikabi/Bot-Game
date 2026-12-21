@@ -14,12 +14,12 @@ GameScene::GameScene() : player(new Player())
 
     for (int i = 0; i < Config::ENEMY_COUNT; i++)
     {
-        // å‡ºç¾ã™ã‚‹å ´æ‰€ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã«æ±ºã‚ã‚‹
+        // oŒ»‚·‚éêŠ‚ğƒ‰ƒ“ƒ_ƒ€‚ÉŒˆ‚ß‚é
         int x = 100 + std::rand() % 1720;
         int y = 100 + std::rand() % 880;
 
-        // å£ã®ä¸­ã ã£ãŸã‚‰é¸ã³ç›´ã™
-        // 32ã¯Enemyã®åŠå¾„
+        // •Ç‚Ì’†‚¾‚Á‚½‚ç‘I‚Ñ’¼‚·
+        // 32‚ÍEnemy‚Ì”¼Œa
         while (Enemy::IsWall(x, y, 32) == true)
         {
             x = 100 + std::rand() % 1720;
@@ -29,7 +29,7 @@ GameScene::GameScene() : player(new Player())
         enemies.push_back(new Enemy(x, y));
     }
 
-    // â˜…è¿½åŠ ï¼šã‚¿ã‚¤ãƒãƒ¼ã®åˆæœŸåŒ–
+    // š’Ç‰ÁFƒ^ƒCƒ}[‚Ì‰Šú‰»
     ui.Reset();
 }
 
@@ -52,7 +52,8 @@ GameAction GameScene::Update()
         return GameAction::BackToTitle;
     }
 
-    // â˜…è¿½åŠ ï¼šæ®‹ã‚Šæ™‚é–“ã®æ›´æ–°
+    player->Update(enemies);
+    // š’Ç‰ÁFc‚èŠÔ‚ÌXV
     ui.Update();
 
     int freeEnemyCount = 0;
@@ -78,6 +79,13 @@ GameAction GameScene::Update()
                 enemies[i]->CheckHitEnemy(*enemies[j], *player);
         }
     }
+    if (player->GetHandCount() >= 10) {
+        return GameAction::Clear;
+    }
+    if (ui.GetRemainingTime() <= 0) {
+        return GameAction::GameOver;
+    }
+   
 
     return GameAction::None;
 }
@@ -95,6 +103,6 @@ void GameScene::Draw() const
         e->Draw();
     }
 
-    // â˜…è¿½åŠ ï¼šæ®‹ã‚Šæ™‚é–“ã®è¡¨ç¤º
+    // š’Ç‰ÁFc‚èŠÔ‚Ì•\¦
     ui.Draw();
 }

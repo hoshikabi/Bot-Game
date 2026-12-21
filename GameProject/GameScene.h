@@ -6,7 +6,10 @@ class Player;
 class Enemy;
 
 enum class GameAction {
-    None, BackToTitle
+    None, 
+    BackToTitle,
+    Clear,
+    GameOver
 };
 
 class GameScene
@@ -25,5 +28,5 @@ private:
     Player* player;
     std::vector<Enemy*> enemies;
 
-    UI ui; // â˜…è¿½åŠ 
+    UI ui; // š’Ç‰Á
 };
