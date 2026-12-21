@@ -14,6 +14,9 @@ StageMap& StageMap::GetInstance()
 
 void StageMap::Init()
 {
+	//初期化
+	MAP1.clear();
+	MAP2.clear();
 	//std::ifstream 適当な変数名("CSVの保存場所");←これでファイルを読み込む
 	std::ifstream stage1("StageMap/Stage1.csv");
 	std::ifstream stage2("StageMap/Stage2.csv");
