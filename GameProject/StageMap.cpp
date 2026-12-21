@@ -108,7 +108,7 @@ void StageMap::Draw()
 }
 
 //これをDrawRotaGraph3の拡大率に用いるとサイズに合わせて描画できる
-int StageMap::Calculation()
+float StageMap::Calculation()
 {
 	//そのマップの一マスの大きさ÷Defaultの大きさで倍率をDrawRotaGraph3の倍率を出す
 	return TileSize / Config::DefaultSize;//一マスの大きさを計算
